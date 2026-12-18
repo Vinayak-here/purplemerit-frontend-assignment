@@ -11,7 +11,7 @@ export function FieldError({ id, className, children }: FieldErrorProps) {
       role="alert"
       className={cn('type-error flex items-start gap-1.5 text-destructive', className)}
     >
-      <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
+      <TriangleAlert aria-hidden className="size-3.5 shrink-0 text-foreground" />
       {children}
     </p>
   )

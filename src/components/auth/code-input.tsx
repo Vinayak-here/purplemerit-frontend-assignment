@@ -23,7 +23,7 @@ export function CodeInput({ invalid, ...props }: CodeInputProps) {
           <div
             key={index}
             className={cn(
-              'flex aspect-square w-full max-w-14 items-center justify-center rounded-lg border bg-card font-inter text-xl font-medium transition-colors',
+              'flex aspect-square w-full max-w-14 items-center justify-center rounded-lg border bg-card font-inter text-xl font-medium text-primary transition-colors',
               isActive && 'border-ring ring-3 ring-ring/50',
               invalid && 'border-[1.5px] border-destructive text-destructive',
               invalid && isActive && 'ring-destructive/20',

@@ -1,4 +1,4 @@
-import { Plus, UserRound } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { FieldError } from '@/components/auth/field-error'
 import { PhotoCropper } from '@/components/auth/photo-cropper'
@@ -71,7 +71,7 @@ export function PhotoPicker({ photo, error, onPhoto, onError }: PhotoPickerProps
                 error && 'border-2 border-destructive-ring',
               )}
             >
-              <UserRound aria-hidden className="size-[45px]" />
+              <PersonIcon />
             </span>
             <span className="absolute right-0 bottom-0 flex size-[22px] items-center justify-center rounded-full bg-foreground text-white">
               <Plus aria-hidden className="size-3" strokeWidth={3} />
@@ -99,5 +99,21 @@ export function PhotoPicker({ photo, error, onPhoto, onError }: PhotoPickerProps
         />
       )}
     </div>
+  )
+}
+
+function PersonIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      className="size-[45px]"
+      aria-hidden
+    >
+      <circle cx={12} cy={7} r={4} />
+      <path d="M5 18.5A4.5 4.5 0 0 1 9.5 14h5a4.5 4.5 0 0 1 4.5 4.5v.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" />
+    </svg>
   )
 }

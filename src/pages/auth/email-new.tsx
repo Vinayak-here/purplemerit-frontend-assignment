@@ -52,7 +52,7 @@ export function EmailNewPage() {
             }}
           />
           {showError ? (
-            <FieldError id="password-help">
+            <FieldError id="password-help" className="sm:-mr-2">
               Password must be 8+ characters and include a letter, a number, and a symbol.
             </FieldError>
           ) : (
