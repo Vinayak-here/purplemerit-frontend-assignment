@@ -1,4 +1,5 @@
 export const paths = {
+  landing: '/',
   signIn: '/login',
   emailExisting: '/login/password',
   phone: '/login/phone',

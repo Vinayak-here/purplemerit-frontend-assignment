@@ -1,19 +1,39 @@
+import { Dialog as DialogPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation, useNavigate } from 'react-router'
+import { Dialog, DialogPortal, DialogTitle } from '@/components/ui/dialog'
+import { paths } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 
-/** Centred card over a blurred, whitened backdrop. Shared by every login and signup screen. */
+/** Pop-up card over the blurred landing page. Shared by every login and signup screen. */
 export function AuthLayout() {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+
+  // Only the first screen closes on Escape or an outside click, so a stray
+  // click can't throw away a half-finished signup.
+  const keepOpen = (event: Event) => {
+    if (pathname !== paths.signIn) event.preventDefault()
+  }
+
   return (
-    <div className="relative isolate flex min-h-svh items-center justify-center px-4 py-10">
-      {/* The Figma shows a page screenshot here, behind the white overlay. */}
-      <div aria-hidden className="fixed inset-0 -z-10 bg-background">
-        <div className="absolute inset-0 bg-white/80 backdrop-blur-[2px]" />
-      </div>
-      <main className="w-full max-w-[560px] rounded-3xl border bg-card shadow-md">
-        <Outlet />
-      </main>
-    </div>
+    <Dialog open onOpenChange={() => navigate(paths.landing)}>
+      <DialogPortal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 overflow-y-auto bg-white/80 backdrop-blur-[2px]">
+          <div className="flex min-h-full items-center justify-center px-4 py-10">
+            <DialogPrimitive.Content
+              aria-describedby={undefined}
+              onEscapeKeyDown={keepOpen}
+              onInteractOutside={keepOpen}
+              className="w-full max-w-[560px] rounded-3xl border bg-card shadow-md outline-none"
+            >
+              <DialogTitle className="sr-only">Your Creators.app account</DialogTitle>
+              <Outlet />
+            </DialogPrimitive.Content>
+          </div>
+        </DialogPrimitive.Overlay>
+      </DialogPortal>
+    </Dialog>
   )
 }
 
@@ -22,7 +42,7 @@ export function AuthSection({ className, ...props }: ComponentProps<'section'>) 
   return (
     <section
       className={cn(
-        'flex flex-col gap-6 px-6 py-8 not-first:border-t not-first:border-border-subtle first:pt-12 last:pb-12 sm:px-12',
+        'flex flex-col gap-6 border-border-subtle px-6 py-8 first-of-type:pt-12 last-of-type:pb-12 sm:px-12 [&+&]:border-t',
         className,
       )}
       {...props}
