@@ -2,8 +2,14 @@ import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { CardButton } from '@/components/bookings/call-parts'
 import { CompactSelect } from '@/components/bookings/compact-select'
-import { recommendedRules, type BookingRules, type TimeOff } from '@/lib/availability'
-import { showNotBuilt } from '@/lib/not-built'
+import { UnavailableDaysDialog } from '@/components/bookings/unavailable-days-dialog'
+import {
+  formatTimeOff,
+  recommendedRules,
+  type BookingRules,
+  type TimeOff,
+} from '@/lib/availability'
+import { dayOfMonth, shortMonth } from '@/lib/dates'
 
 type SideCardProps = { title: string; description: string; className: string; children: ReactNode }
 
@@ -28,22 +34,31 @@ export function UnavailableDays({ timeOff, onChange }: UnavailableDaysProps) {
     >
       {timeOff.length > 0 && (
         <ul className="flex flex-col gap-2">
-          {timeOff.map(({ id, month, days, reason }) => (
-            <li key={id} className="flex items-center gap-3 rounded-[10px] bg-subtle px-3 py-2.5">
+          {timeOff.map((item) => (
+            <li
+              key={item.id}
+              className="flex items-center gap-3 rounded-[10px] bg-subtle px-3 py-2.5"
+            >
               <div className="flex min-w-11 flex-col items-center font-semibold">
                 <span className="text-[10px]/[13px] text-tertiary-foreground uppercase">
-                  {month}
+                  {shortMonth(item.from)}
+                  {shortMonth(item.to) !== shortMonth(item.from) && `–${shortMonth(item.to)}`}
                 </span>
-                <span className="text-[15px]/5 text-primary">{days}</span>
+                <span className="text-[15px]/5 text-primary">
+                  {dayOfMonth(item.from)}
+                  {item.to !== item.from && `–${dayOfMonth(item.to)}`}
+                </span>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-[13px]/[17px] font-semibold text-primary">{reason}</span>
+                <span className="text-[13px]/[17px] font-semibold wrap-anywhere text-primary">
+                  {item.reason || 'Time off'}
+                </span>
                 <span className="text-xs/4 text-muted-foreground">Unavailable all day</span>
               </div>
               <button
                 type="button"
-                aria-label={`Remove ${reason}, ${month} ${days}`}
-                onClick={() => onChange(timeOff.filter((other) => other.id !== id))}
+                aria-label={`Remove ${item.reason || 'time off'}, ${formatTimeOff(item)}`}
+                onClick={() => onChange(timeOff.filter((other) => other !== item))}
                 className="-mr-1.5 cursor-pointer rounded-sm p-1.5 text-tertiary-foreground outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <X aria-hidden className="size-3" />
@@ -52,9 +67,14 @@ export function UnavailableDays({ timeOff, onChange }: UnavailableDaysProps) {
           ))}
         </ul>
       )}
-      <CardButton variant="outline" onClick={() => showNotBuilt('Adding unavailable days')}>
-        Add unavailable days
-      </CardButton>
+      <UnavailableDaysDialog
+        timeOff={timeOff}
+        onAdd={(added) =>
+          onChange([...timeOff, added].toSorted((a, b) => a.from.localeCompare(b.from)))
+        }
+      >
+        <CardButton variant="outline">Add unavailable days</CardButton>
+      </UnavailableDaysDialog>
     </SideCard>
   )
 }

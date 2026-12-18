@@ -1,3 +1,5 @@
+import { dayOfMonth, shortMonth } from '@/lib/dates'
+
 export const dayNames = [
   'Monday',
   'Tuesday',
@@ -11,7 +13,8 @@ export const dayNames = [
 /** Start and end in minutes after midnight. */
 export type TimeBlock = { start: number; end: number }
 export type DayHours = { on: boolean; blocks: TimeBlock[] }
-export type TimeOff = { id: string; month: string; days: string; reason: string }
+/** From the first to the last day, as "2026-10-15". The reason can be empty. */
+export type TimeOff = { id: string; from: string; to: string; reason: string }
 export type BookingRules = { breakMinutes: number; noticeHours: number; daysAhead: number }
 /** Whole rupees, kept as typed. */
 export type Prices = { video: string; voice: string }
@@ -52,12 +55,13 @@ const sampleAvailability: Availability = {
     { on: true, blocks: [hours(11, 14)] },
     { on: false, blocks: [] },
   ],
-  timeOff: [{ id: 'travelling', month: 'Oct', days: '15–18', reason: 'Travelling' }],
+  timeOff: [{ id: 'travelling', from: '2026-10-15', to: '2026-10-18', reason: 'Travelling' }],
   rules: recommendedRules,
   prices: { video: '1500', voice: '800' },
 }
 
-const storageKey = 'availability'
+// Change the number when the Availability type changes, so older saved data is ignored.
+const storageKey = 'availability-2'
 
 /** Keeps the settings until the tab closes. There is no backend. */
 export function saveAvailability(availability: Availability) {
@@ -131,4 +135,14 @@ export function dayWithBlocks(blocks: TimeBlock[]): DayHours {
 
 export function hasSameHours(a: DayHours, b: DayHours) {
   return a.on === b.on && JSON.stringify(a.blocks) === JSON.stringify(b.blocks)
+}
+
+/** "Oct 15–18", "Oct 20" or "Oct 30 – Nov 2" */
+export function formatTimeOff({ from, to }: TimeOff) {
+  const start = `${shortMonth(from)} ${dayOfMonth(from)}`
+  if (from === to) return start
+  const sameMonth = from.slice(0, 7) === to.slice(0, 7)
+  return sameMonth
+    ? `${start}–${dayOfMonth(to)}`
+    : `${start} – ${shortMonth(to)} ${dayOfMonth(to)}`
 }
