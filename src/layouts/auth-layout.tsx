@@ -32,7 +32,11 @@ export function AuthLayout() {
               aria-describedby={undefined}
               onEscapeKeyDown={keepOpen}
               onInteractOutside={keepOpen}
-              className="w-full max-w-[560px] rounded-3xl border bg-card shadow-md outline-none"
+              className={cn(
+                'w-full border bg-card shadow-md outline-none',
+                // The profile card is narrower than the others in Figma.
+                pathname === paths.profile ? 'max-w-[440px] rounded-2xl' : 'max-w-[560px] rounded-3xl',
+              )}
             >
               <DialogTitle className="sr-only">Your Creators.app account</DialogTitle>
               <Outlet />

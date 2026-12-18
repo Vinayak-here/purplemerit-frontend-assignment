@@ -1,7 +1,8 @@
 import { useLocation } from 'react-router'
+import type { Profile } from '@/lib/profile'
 
 /** Passed between the auth screens in router state, so it never appears in the URL. */
-export type AuthState = { email?: string; phone?: string }
+export type AuthState = { email?: string; phone?: string; profile?: Profile }
 
 export function useAuthState(): AuthState {
   return (useLocation().state as AuthState | null) ?? {}

@@ -64,6 +64,8 @@
   --color-border-subtle: var(--border-subtle);
   --color-disabled: var(--disabled);
   --color-disabled-foreground: var(--disabled-foreground);
+  --color-destructive-strong: #9c2226; /* Photo error text */
+  --color-destructive-ring: #e5484d; /* Photo error outline */
   --color-success: var(--success);
   --color-success-muted: var(--success-muted);
 
@@ -71,6 +73,7 @@
   --color-violet-500: #613584;
   --color-violet-100: #e5deeb;
   --color-violet-50: #e7defd; /* Additional/Violet/50 */
+  --color-brand-500: #592eff; /* Primary/500 */
   --color-brand-50: #e1d7fd; /* Primary/50 */
   --color-brand-25: #ffe8cc; /* Primary/25 */
   --color-neutral-900: #18171d;

@@ -33,12 +33,12 @@ export const router = createBrowserRouter([
           { path: paths.resetPassword, Component: ResetPasswordPage },
           { path: paths.checkInbox, Component: CheckInboxPage },
           { path: paths.profile, Component: ProfilePage },
-          { path: paths.website, Component: WebsitePage },
           { path: '*', Component: NotFoundPage },
         ],
       },
     ],
   },
+  { path: paths.website, Component: WebsitePage },
   {
     Component: BookingsLayout,
     children: [
