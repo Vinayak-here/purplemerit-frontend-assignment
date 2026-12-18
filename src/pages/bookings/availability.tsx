@@ -1,7 +1,7 @@
 import { ArrowLeft, CalendarDays, CircleDollarSign, Globe } from 'lucide-react'
 import { Tabs } from 'radix-ui'
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { useCallback, useState } from 'react'
+import { Link, useBeforeUnload, useBlocker } from 'react-router'
 import { toast } from 'sonner'
 import {
   BarterCard,
@@ -11,15 +11,18 @@ import {
 import { BookingLink } from '@/components/bookings/booking-link'
 import { CallPrices } from '@/components/bookings/call-prices'
 import { CompactSelect } from '@/components/bookings/compact-select'
+import { UnsavedChanges } from '@/components/bookings/unsaved-changes'
 import { WeeklyHours } from '@/components/bookings/weekly-hours'
 import { Button } from '@/components/ui/button'
 import {
+  describeChanges,
   getAvailability,
   saveAvailability,
   timezones,
   type Availability,
 } from '@/lib/availability'
 import { paths } from '@/lib/paths'
+import { cn } from '@/lib/utils'
 
 const tabs = [
   { value: 'availability', label: 'Availability', icon: CalendarDays },
@@ -30,25 +33,52 @@ export function AvailabilityPage() {
   const [saved, setSaved] = useState(getAvailability)
   const [draft, setDraft] = useState(saved)
   const [tab, setTab] = useState('availability')
-  const changed = JSON.stringify(draft) !== JSON.stringify(saved)
+  const [saving, setSaving] = useState(false)
+  const [switchingTab, setSwitchingTab] = useState(false)
+  const changes = describeChanges(saved, draft)
+  const changed = changes !== ''
+  const label = tab === 'pricing' ? 'Pricing' : 'Availability'
+  const otherLabel = tab === 'pricing' ? 'Availability' : 'Pricing'
 
-  const update = (changes: Partial<Availability>) => setDraft({ ...draft, ...changes })
+  // Leaving while a save is running is fine, because the save still finishes.
+  const wouldLoseChanges = changed && !saving
+  const blocker = useBlocker(wouldLoseChanges)
+  // Refreshing or closing the tab can only show the browser's own question.
+  useBeforeUnload(
+    useCallback((event) => wouldLoseChanges && event.preventDefault(), [wouldLoseChanges]),
+  )
 
-  const save = () => {
+  const update = (changes: Partial<Availability>) =>
+    setDraft((current) => ({ ...current, ...changes }))
+
+  const changeTab = (next: string) => {
+    if (wouldLoseChanges) setSwitchingTab(true)
+    else setTab(next)
+  }
+
+  const switchTab = () => {
+    setSwitchingTab(false)
+    setTab(otherLabel.toLowerCase())
+  }
+
+  /** Resolves to false when a price is missing, so nothing was saved. */
+  const save = async () => {
     const { video, voice } = draft.prices
     if (Number(video) === 0 || Number(voice) === 0) {
       setTab('pricing') // It shows which price is missing.
-      return
+      return false
     }
+    setSaving(true)
+    await new Promise((resolve) => setTimeout(resolve, 900)) // Stands in for a server.
     saveAvailability(draft)
     setSaved(draft)
-    toast.success(
-      `${tab === 'pricing' ? 'Pricing' : 'Availability'} saved · Your booked calls stay as they are`,
-    )
+    setSaving(false)
+    toast.success(`${label} saved · Your booked calls stay as they are`)
+    return true
   }
 
   return (
-    <Tabs.Root value={tab} onValueChange={setTab} className="flex flex-col gap-6 lg:-mt-3 lg:pb-16">
+    <Tabs.Root value={tab} onValueChange={changeTab} className="flex flex-col gap-6 lg:-mt-3 lg:pb-16">
       <title>Availability &amp; pricing | Creators.app</title>
       <Link
         to={paths.calls}
@@ -77,11 +107,14 @@ export function AvailabilityPage() {
             />
           </span>
           <Button
-            disabled={!changed}
+            disabled={!changed || saving}
             onClick={save}
-            className="h-10 rounded-[10px] px-[18px] text-sm/[18px]"
+            className={cn(
+              'h-10 rounded-[10px] px-[18px] text-sm/[18px]',
+              saving && 'disabled:bg-foreground disabled:text-white',
+            )}
           >
-            {tab === 'pricing' ? 'Save pricing' : 'Save availability'}
+            {saving ? 'Saving…' : `Save ${label.toLowerCase()}`}
           </Button>
         </div>
       </header>
@@ -118,6 +151,32 @@ export function AvailabilityPage() {
       </Tabs.Content>
 
       <BookingLink />
+
+      <UnsavedChanges
+        open={blocker.state === 'blocked'}
+        title={`Save changes to ${label.toLowerCase()}?`}
+        message={`You changed your ${changes}. If you leave now, these changes won’t be saved.`}
+        saveLabel="Save and leave"
+        stayLabel="Keep editing"
+        saving={saving}
+        onSave={async () => ((await save()) ? blocker.proceed?.() : blocker.reset?.())}
+        onDiscard={() => blocker.proceed?.()}
+        onStay={() => blocker.reset?.()}
+      />
+      <UnsavedChanges
+        open={switchingTab}
+        title={`Save changes to ${label.toLowerCase()}?`}
+        message={`You changed your ${changes}. Save them before you switch to ${otherLabel}, or they’ll be lost.`}
+        saveLabel={`Save ${label.toLowerCase()}`}
+        stayLabel={`Stay on ${label}`}
+        saving={saving}
+        onSave={async () => ((await save()) ? switchTab() : setSwitchingTab(false))}
+        onDiscard={() => {
+          setDraft(saved)
+          switchTab()
+        }}
+        onStay={() => setSwitchingTab(false)}
+      />
     </Tabs.Root>
   )
 }

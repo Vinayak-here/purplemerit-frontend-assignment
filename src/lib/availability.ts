@@ -146,3 +146,18 @@ export function formatTimeOff({ from, to }: TimeOff) {
     ? `${start}–${dayOfMonth(to)}`
     : `${start} – ${shortMonth(to)} ${dayOfMonth(to)}`
 }
+
+const settingNames = {
+  week: 'weekly hours',
+  timeOff: 'unavailable days',
+  rules: 'booking rules',
+  timezone: 'time zone',
+  prices: 'prices',
+} satisfies Record<keyof Availability, string>
+
+/** The settings that differ, such as "weekly hours and time zone". Empty when nothing changed. */
+export function describeChanges(saved: Availability, draft: Availability) {
+  const keys = Object.keys(settingNames) as (keyof Availability)[]
+  const changed = keys.filter((key) => JSON.stringify(saved[key]) !== JSON.stringify(draft[key]))
+  return new Intl.ListFormat('en-GB').format(changed.map((key) => settingNames[key]))
+}
