@@ -70,6 +70,7 @@
   --color-success-muted: var(--success-muted);
 
   /* Figma palette */
+  --color-subtle: #f5f6f9; /* Side menu, chips and badges in Bookings */
   --color-violet-500: #613584;
   --color-violet-100: #e5deeb;
   --color-violet-50: #e7defd; /* Additional/Violet/50 */

@@ -5,6 +5,7 @@ import { PhotoPicker } from '@/components/auth/photo-picker'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AuthSection } from '@/layouts/auth-layout'
+import { saveAccount } from '@/lib/account'
 import { useAuthState } from '@/lib/auth'
 import { paths } from '@/lib/paths'
 import { cleanUsername, isUsernameTaken, suggestUsernames } from '@/lib/profile'
@@ -35,6 +36,7 @@ export function ProfilePage() {
 
     const profile = { firstName: firstName.trim(), lastName: lastName.trim(), username, photo }
     const state = { ...authState, profile }
+    saveAccount(state)
     // Keep the answers on this step too, so the browser's Back button finds them.
     await navigate(paths.profile, { replace: true, state })
     navigate(paths.website, { state })

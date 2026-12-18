@@ -1,35 +1,49 @@
-import { NavLink, Outlet } from 'react-router'
+import { Menu } from 'lucide-react'
+import { useState } from 'react'
+import { Link, Outlet } from 'react-router'
+import { Sidebar } from '@/components/bookings/sidebar'
+import { BrandMark } from '@/components/brand-mark'
+import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { Toaster } from '@/components/ui/sonner'
 import { paths } from '@/lib/paths'
-import { cn } from '@/lib/utils'
 
-const links = [
-  { to: paths.calls, label: 'Calls' },
-  { to: paths.availability, label: 'Availability' },
-]
-
-// Placeholder shell. The real navigation comes with the bookings screens.
+/** Dashboard frame: a fixed side menu on desktop, a top bar with a slide-in menu on smaller screens. */
 export function BookingsLayout() {
+  const [menuOpen, setMenuOpen] = useState(false)
+
   return (
-    <div className="min-h-svh">
-      <header className="border-b bg-card">
-        <nav aria-label="Bookings" className="mx-auto flex max-w-6xl gap-6 px-6 py-4">
-          {links.map(({ to, label }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end
-              className={({ isActive }) =>
-                cn('type-label', isActive ? 'text-foreground' : 'text-muted-foreground')
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
-        </nav>
+    <div className="min-h-svh bg-card lg:pl-[266px]">
+      <aside className="fixed inset-y-0 left-0 hidden w-[266px] border-r lg:block">
+        <Sidebar />
+      </aside>
+
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-card px-4 lg:hidden">
+        <Link to={paths.landing} className="type-label flex items-center gap-2">
+          <BrandMark className="size-6" />
+          Creators.app
+        </Link>
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon-lg" aria-label="Open menu">
+              <Menu aria-hidden className="size-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent
+            side="left"
+            aria-describedby={undefined}
+            className="gap-0 text-base data-[side=left]:w-[280px]"
+          >
+            <SheetTitle className="sr-only">Menu</SheetTitle>
+            <Sidebar onNavigate={() => setMenuOpen(false)} />
+          </SheetContent>
+        </Sheet>
       </header>
-      <main className="mx-auto max-w-6xl px-6 py-8">
+
+      <main className="mx-auto max-w-[1280px] px-4 pt-6 pb-12 sm:px-10 lg:pt-10">
         <Outlet />
       </main>
+      <Toaster position="bottom-center" />
     </div>
   )
 }
