@@ -11,7 +11,7 @@ import { paths } from '@/lib/paths'
 
 export function CallsPage() {
   return (
-    <div className="flex flex-col gap-8 lg:-mt-2">
+    <div className="flex flex-col gap-8 lg:-mt-2 lg:-ml-1.5">
       <title>Bookings | Creators.app</title>
       <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div className="flex flex-col gap-1.5">

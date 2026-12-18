@@ -68,6 +68,7 @@ export function NextCall() {
         <CardButton
           variant={isLive ? 'destructive' : 'outline'}
           onClick={() => showNotBuilt('The call lobby')}
+          className="h-[33px]"
         >
           {isLive ? 'Join now' : 'Join call'}
         </CardButton>

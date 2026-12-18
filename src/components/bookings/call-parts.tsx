@@ -40,11 +40,14 @@ export function CallKindIcon({ kind, className }: { kind: Call['kind']; classNam
 }
 
 /** The small button size used on call cards. */
-export function CardButton(props: ComponentProps<typeof Button>) {
+export function CardButton({ className, ...props }: ComponentProps<typeof Button>) {
   return (
     <Button
       {...props}
-      className="h-[35px] rounded-[10px] bg-clip-border px-3.5 text-[13px]/[17px] data-[variant=destructive]:bg-[#d94848] data-[variant=destructive]:text-white data-[variant=destructive]:hover:bg-[#c73e3e] data-[variant=outline]:bg-card data-[variant=outline]:text-primary"
+      className={cn(
+        'h-[35px] rounded-[10px] bg-clip-border px-3.5 text-[13px]/[17px] data-[variant=destructive]:bg-[#d94848] data-[variant=destructive]:text-white data-[variant=destructive]:hover:bg-[#c73e3e] data-[variant=outline]:bg-card data-[variant=outline]:text-primary',
+        className,
+      )}
     />
   )
 }

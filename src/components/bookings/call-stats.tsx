@@ -14,9 +14,9 @@ export function CallStats() {
       {stats.map(({ label, value, change }) => (
         <div
           key={label}
-          className="flex flex-col gap-3 rounded-[7px] border border-neutral-100 p-2 pb-4 sm:gap-5 sm:p-2.5 sm:pb-6"
+          className="flex flex-col gap-3 rounded-[7px] border border-neutral-100 p-2 pb-4 sm:gap-5 sm:p-2.5 sm:pb-4"
         >
-          <div className="flex flex-col gap-[5px] rounded bg-[#f5f5f5] p-1.5 sm:flex-row">
+          <div className="flex flex-col gap-[5px] rounded bg-[#f5f5f5] p-1.5 sm:min-h-16 sm:flex-row">
             <span className="flex size-[19px] shrink-0 items-center justify-center rounded bg-violet-100 text-violet-500">
               <Radio aria-hidden className="size-[15px]" />
             </span>

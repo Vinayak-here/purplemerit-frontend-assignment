@@ -78,7 +78,7 @@ export function AvailabilityPage() {
   }
 
   return (
-    <Tabs.Root value={tab} onValueChange={changeTab} className="flex flex-col gap-6 lg:-mt-3 lg:pb-16">
+    <Tabs.Root value={tab} onValueChange={changeTab} className="flex flex-col gap-6 lg:-mt-3 lg:-ml-1.5 lg:pb-16">
       <title>Availability &amp; pricing | Creators.app</title>
       <Link
         to={paths.calls}
