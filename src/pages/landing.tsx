@@ -50,7 +50,7 @@ export function LandingPage() {
           <BrandMark className="size-7" />
           Creators.app
         </Link>
-        <nav aria-label="Main" className="hidden gap-8 md:flex">
+        <nav aria-label="Main" className="hidden gap-8 lg:flex">
           {navLinks.map(({ id, label }) => (
             <a
               key={id}

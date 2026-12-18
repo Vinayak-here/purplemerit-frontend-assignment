@@ -113,7 +113,7 @@ function RequestPicture() {
   return (
     <div
       aria-hidden
-      className="relative -z-10 mx-auto h-[190px] w-[290px] shrink-0 select-none xl:mx-0 xl:h-[300px] xl:w-[360px]"
+      className="relative -z-10 mx-auto h-[190px] w-[290px] shrink-0 select-none max-[359px]:origin-left max-[359px]:scale-85 xl:mx-0 xl:h-[300px] xl:w-[360px]"
     >
       {['size-[180px] border-white/12', 'size-[300px] border-white/9', 'size-[420px] border-white/7'].map(
         (ring) => (

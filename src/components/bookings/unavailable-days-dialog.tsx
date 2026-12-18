@@ -95,7 +95,7 @@ function UnavailableDaysForm({ timeOff, onAdd }: Omit<UnavailableDaysDialogProps
 
       {affected.length > 0 && <AffectedCalls calls={affected} />}
 
-      <div className="flex justify-end gap-2.5">
+      <div className="flex justify-end gap-2.5 max-[359px]:flex-col-reverse">
         <Dialog.Close asChild>
           <Button
             type="button"
