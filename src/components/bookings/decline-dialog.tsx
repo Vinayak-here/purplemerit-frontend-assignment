@@ -1,7 +1,7 @@
-import { Check, Wallet, X } from 'lucide-react'
+import { Check, Wallet } from 'lucide-react'
 import { Checkbox, Dialog as DialogPrimitive } from 'radix-ui'
-import { useRef, useState, type ReactNode, type RefObject } from 'react'
-import { toast } from 'sonner'
+import { useState, type ReactNode } from 'react'
+import { PopUp, PopUpHeader } from '@/components/bookings/pop-up'
 import { Button } from '@/components/ui/button'
 import { useCalls, type Call } from '@/lib/calls'
 
@@ -22,36 +22,14 @@ type DeclineDialogProps = {
 
 /** Pop-up that asks for a reason before declining a call request. */
 export function DeclineDialog({ call, children }: DeclineDialogProps) {
-  const messageRef = useRef<HTMLTextAreaElement>(null)
-
   return (
-    // Clear older messages, which would cover the buttons on a phone.
-    <DialogPrimitive.Root onOpenChange={(open) => open && toast.dismiss()}>
-      <DialogPrimitive.Trigger asChild>{children}</DialogPrimitive.Trigger>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 overflow-y-auto bg-primary/45 data-closed:animate-out data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0">
-          <div className="flex min-h-full items-center justify-center p-4">
-            <DialogPrimitive.Content
-              aria-describedby={undefined}
-              onOpenAutoFocus={(event) => {
-                event.preventDefault()
-                messageRef.current?.focus()
-              }}
-              className="w-full max-w-[560px] rounded-[18px] bg-card p-5 shadow-[0_8px_24px_0_#00000033] outline-none sm:p-7"
-            >
-              <DeclineForm call={call} messageRef={messageRef} />
-            </DialogPrimitive.Content>
-          </div>
-        </DialogPrimitive.Overlay>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+    <PopUp trigger={children}>
+      <DeclineForm call={call} />
+    </PopUp>
   )
 }
 
-type DeclineFormProps = { call: Call; messageRef: RefObject<HTMLTextAreaElement | null> }
-
-// Its own component, so the answers start fresh each time the pop-up opens.
-function DeclineForm({ call, messageRef }: DeclineFormProps) {
+function DeclineForm({ call }: { call: Call }) {
   const { declineRequest } = useCalls()
   const [reason, setReason] = useState(reasons[0])
   const [message, setMessage] = useState('')
@@ -67,22 +45,9 @@ function DeclineForm({ call, messageRef }: DeclineFormProps) {
         declineRequest(call)
       }}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-[3px]">
-          <DialogPrimitive.Title className="text-[19px]/[25px] font-semibold text-primary">
-            Decline {firstName}’s request?
-          </DialogPrimitive.Title>
-          <p className="text-muted-foreground">
-            {call.weekday}, Oct {call.day} · {call.time} · {call.kind} · {call.minutes} min ·{' '}
-            {call.price}
-          </p>
-        </div>
-        <DialogPrimitive.Close asChild>
-          <Button variant="ghost" size="icon" aria-label="Close" className="-mr-2">
-            <X aria-hidden className="text-muted-foreground" />
-          </Button>
-        </DialogPrimitive.Close>
-      </div>
+      <PopUpHeader title={`Decline ${firstName}’s request?`}>
+        {call.weekday}, Oct {call.day} · {call.time} · {call.kind} · {call.minutes} min · {call.price}
+      </PopUpHeader>
 
       <fieldset>
         <legend className="mb-2 font-semibold">Reason</legend>
@@ -114,7 +79,7 @@ function DeclineForm({ call, messageRef }: DeclineFormProps) {
         </p>
         <div className="flex flex-col gap-2 rounded-[10px] border px-4 pt-3 pb-2.5 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
           <textarea
-            ref={messageRef}
+            autoFocus
             id="decline-message"
             aria-describedby="decline-message-help"
             rows={2}
