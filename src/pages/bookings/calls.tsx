@@ -2,6 +2,7 @@ import { CalendarDays, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { CallRequests } from '@/components/bookings/call-requests'
 import { CallStats } from '@/components/bookings/call-stats'
+import { DemoClock } from '@/components/bookings/demo-clock'
 import { AgentBanner, NextCall } from '@/components/bookings/next-call'
 import { UpcomingCalls } from '@/components/bookings/upcoming-calls'
 import { Button } from '@/components/ui/button'
@@ -36,6 +37,7 @@ export function CallsPage() {
         <div className="flex flex-col gap-4 xl:order-last">
           <NextCall />
           <AgentBanner />
+          <DemoClock />
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <button

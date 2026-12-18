@@ -1,11 +1,35 @@
 import { ChevronRight, Sparkles } from 'lucide-react'
-import { useCalls } from '@/lib/calls'
+import { CardButton } from '@/components/bookings/call-parts'
+import { formatTime } from '@/lib/availability'
+import { callPhase, formatWait, joinOpensAt, today, useCalls } from '@/lib/calls'
 import { showNotBuilt } from '@/lib/not-built'
 
 /** Dark card with the first upcoming call. */
 export function NextCall() {
-  const [call] = useCalls().upcoming
+  const {
+    upcoming: [call],
+    now,
+  } = useCalls()
   if (!call) return null
+
+  const phase = callPhase(call, now)
+  const isLive = phase === 'live'
+  const isToday = call.day === today
+  const daysAway = call.day - today
+  const firstName = call.name.split(' ')[0]
+
+  const startText = () => {
+    if (isLive) return now === call.start ? 'Started just now' : `Started ${now - call.start} min ago`
+    if (isToday) return `in ${formatWait(call.start - now)}`
+    return daysAway === 1 ? 'tomorrow' : `in ${daysAway} days`
+  }
+
+  const hints = {
+    later: 'You can join 10 minutes before the call.',
+    open: `Check your camera and mic in the lobby before ${firstName} joins.`,
+    live: `${firstName} is waiting for you.`,
+    over: '',
+  }
 
   return (
     <section
@@ -17,9 +41,9 @@ export function NextCall() {
           id="next-call-heading"
           className="rounded-full bg-white/10 px-2.5 py-1 text-[11px]/[14px] font-medium"
         >
-          Next call
+          {isLive ? 'Live now' : 'Next call'}
         </h2>
-        in 2h 15m
+        {startText()}
       </div>
       <div className="flex items-center gap-3">
         <span
@@ -31,14 +55,24 @@ export function NextCall() {
         <div className="flex flex-col gap-[3px]">
           <p className="text-[15px]/5 font-semibold text-white">{call.name}</p>
           <p>
-            Today · 4:00 PM · {call.kind} · {call.minutes} min
+            {isToday ? 'Today' : `${call.weekday}, Oct ${call.day}`} · {formatTime(call.start)} ·{' '}
+            {call.kind} · {call.minutes} min
           </p>
         </div>
       </div>
-      <p className="rounded-[10px] bg-white/10 py-2 text-center text-[13px]/[17px] font-semibold">
-        Opens at 3:50 PM
-      </p>
-      <p className="text-[11px]/[14px] text-[#8a8a96]">You can join 10 minutes before the call.</p>
+      {phase === 'later' ? (
+        <p className="rounded-[10px] bg-white/10 py-2 text-center text-[13px]/[17px] font-semibold">
+          Opens at {formatTime(joinOpensAt(call))}
+        </p>
+      ) : (
+        <CardButton
+          variant={isLive ? 'destructive' : 'outline'}
+          onClick={() => showNotBuilt('The call lobby')}
+        >
+          {isLive ? 'Join now' : 'Join call'}
+        </CardButton>
+      )}
+      <p className="text-[11px]/[14px] text-[#8a8a96]">{hints[phase]}</p>
     </section>
   )
 }
