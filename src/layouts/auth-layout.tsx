@@ -10,16 +10,23 @@ export function AuthLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
-  // Only the first screen closes on Escape or an outside click, so a stray
+  const isFirstStep = pathname === paths.signIn || pathname === paths.phone
+
+  // Only the first step closes on Escape or an outside click, so a stray
   // click can't throw away a half-finished signup.
   const keepOpen = (event: Event) => {
-    if (pathname !== paths.signIn) event.preventDefault()
+    if (!isFirstStep) event.preventDefault()
   }
 
   return (
     <Dialog open onOpenChange={() => navigate(paths.landing)}>
       <DialogPortal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 overflow-y-auto bg-white/80 backdrop-blur-[2px]">
+        <DialogPrimitive.Overlay
+          className={cn(
+            'fixed inset-0 z-50 overflow-y-auto',
+            isFirstStep ? 'bg-white/80 backdrop-blur-[2px]' : 'bg-white/50 backdrop-blur-[9.3px]',
+          )}
+        >
           <div className="flex min-h-full items-center justify-center px-4 py-10">
             <DialogPrimitive.Content
               aria-describedby={undefined}
