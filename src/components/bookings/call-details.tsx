@@ -2,9 +2,9 @@ import { CalendarDays, Clock, Phone, Video, Wallet, X, type LucideIcon } from 'l
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import type { ReactNode } from 'react'
 import { PersonAvatar } from '@/components/bookings/call-parts'
+import { DeclineDialog } from '@/components/bookings/decline-dialog'
 import { Button } from '@/components/ui/button'
 import type { Call } from '@/lib/calls'
-import { showNotBuilt } from '@/lib/not-built'
 
 type CallDetailsProps = {
   call: Call
@@ -95,13 +95,14 @@ export function CallDetails({ call, onAccept, children }: CallDetailsProps) {
 
           {isRequest && (
             <footer className="mt-auto flex justify-end gap-2.5 border-t pt-4">
-              <Button
-                variant="outline"
-                onClick={() => showNotBuilt('Declining')}
-                className="h-[42px] rounded-[10px] border-[#d94848] bg-card px-[18px] text-sm/[18px] text-[#d94848] hover:bg-destructive/5 hover:text-[#d94848]"
-              >
-                Decline
-              </Button>
+              <DeclineDialog call={call}>
+                <Button
+                  variant="outline"
+                  className="h-[42px] rounded-[10px] border-[#d94848] bg-card px-[18px] text-sm/[18px] text-[#d94848] hover:bg-destructive/5 hover:text-[#d94848]"
+                >
+                  Decline
+                </Button>
+              </DeclineDialog>
               <Button
                 onClick={onAccept}
                 className="h-[42px] rounded-[10px] px-[18px] text-sm/[18px]"

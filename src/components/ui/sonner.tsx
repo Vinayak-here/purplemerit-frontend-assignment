@@ -30,11 +30,17 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
           fontFamily: "inherit",
+          "--width": "370px",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
           toast: "cn-toast",
+          // Figma's green message with a plain text action
+          success:
+            "rounded-xl! border-transparent! px-4! py-3! bg-[#1a9e58]! text-white! shadow-[0_8px_24px_0_#00000040]!",
+          actionButton:
+            "bg-transparent! px-0! text-[13px]! font-bold! text-inherit! hover:underline!",
         },
       }}
       {...props}

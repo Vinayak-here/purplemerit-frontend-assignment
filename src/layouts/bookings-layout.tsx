@@ -5,7 +5,6 @@ import { Sidebar } from '@/components/bookings/sidebar'
 import { BrandMark } from '@/components/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { Toaster } from '@/components/ui/sonner'
 import { initialCalls, type CallsContext } from '@/lib/calls'
 import { paths } from '@/lib/paths'
 
@@ -45,7 +44,6 @@ export function BookingsLayout() {
       <main className="mx-auto max-w-[1280px] px-4 pt-6 pb-12 sm:px-10 lg:pt-10">
         <Outlet context={{ calls, setCalls } satisfies CallsContext} />
       </main>
-      <Toaster position="bottom-center" />
     </div>
   )
 }

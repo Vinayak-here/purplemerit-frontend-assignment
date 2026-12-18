@@ -111,5 +111,24 @@ export function useCalls() {
     toast.success(`Call with ${request.name} accepted.`)
   }
 
-  return { ...calls, acceptRequest }
+  const declineRequest = (request: Call) => {
+    setCalls((current) => ({
+      ...current,
+      requests: current.requests.filter(({ id }) => id !== request.id),
+    }))
+    const firstName = request.name.split(' ')[0]
+    toast.success(`Request declined · ${firstName} is refunded ${request.price}`, {
+      duration: 8000,
+      action: {
+        label: 'Undo',
+        onClick: () =>
+          setCalls((current) => ({
+            ...current,
+            requests: [...current.requests, request].sort((a, b) => a.day - b.day),
+          })),
+      },
+    })
+  }
+
+  return { ...calls, acceptRequest, declineRequest }
 }

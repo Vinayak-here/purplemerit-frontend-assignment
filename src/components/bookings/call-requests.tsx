@@ -6,8 +6,8 @@ import {
   ListHeading,
   PersonAvatar,
 } from '@/components/bookings/call-parts'
+import { DeclineDialog } from '@/components/bookings/decline-dialog'
 import { useCalls, type Call } from '@/lib/calls'
-import { showNotBuilt } from '@/lib/not-built'
 
 export function CallRequests() {
   const { requests, acceptRequest } = useCalls()
@@ -92,9 +92,9 @@ function RequestCard({ request, onAccept }: { request: Call; onAccept: () => voi
             <ChevronRight aria-hidden className="size-3" />
           </button>
         </CallDetails>
-        <CardButton variant="outline" onClick={() => showNotBuilt('Declining')}>
-          Decline
-        </CardButton>
+        <DeclineDialog call={request}>
+          <CardButton variant="outline">Decline</CardButton>
+        </DeclineDialog>
         <CardButton onClick={onAccept}>Accept</CardButton>
       </div>
     </li>
