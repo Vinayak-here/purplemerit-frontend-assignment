@@ -6,25 +6,20 @@ import { Sidebar } from '@/components/bookings/sidebar'
 import { BrandMark } from '@/components/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { callPhase, initialCalls, startOfDemo, type CallsContext } from '@/lib/calls'
+import { callPhase, useCalls } from '@/lib/calls'
 import { paths } from '@/lib/paths'
 
 /** Dashboard frame: a fixed side menu on desktop, a top bar with a slide-in menu on smaller screens. */
 export function BookingsLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [calls, setCalls] = useState(initialCalls)
-  const [clock, setClock] = useState({ now: startOfDemo, jumps: 0 })
-  const { now, jumps } = clock
+  const { upcoming, now, jumps, tick } = useCalls()
 
   useEffect(() => {
-    const timer = setTimeout(() => setClock({ now: now + 1, jumps }), 60_000)
+    const timer = setTimeout(tick, 60_000)
     return () => clearTimeout(timer)
-  }, [now, jumps])
+  }, [now, jumps, tick])
 
-  const jumpTo = (time: number) => setClock({ now: time, jumps: jumps + 1 })
-  const startingCall = calls.upcoming.find((call) =>
-    ['open', 'live'].includes(callPhase(call, now)),
-  )
+  const startingCall = upcoming.find((call) => ['open', 'live'].includes(callPhase(call, now)))
 
   return (
     <div className="min-h-svh bg-card lg:pl-[266px]">
@@ -55,7 +50,7 @@ export function BookingsLayout() {
       </header>
 
       <main className="mx-auto max-w-[1280px] px-4 pt-6 pb-12 sm:px-10 lg:pt-10">
-        <Outlet context={{ calls, setCalls, now, jumpTo } satisfies CallsContext} />
+        <Outlet />
       </main>
 
       {/* A new key after each jump brings back reminders that were closed. */}

@@ -1,5 +1,5 @@
-import { useOutletContext } from 'react-router'
 import { toast } from 'sonner'
+import { create } from 'zustand'
 import { formatBlock } from '@/lib/availability'
 
 export type Call = {
@@ -24,8 +24,6 @@ export type Call = {
   conflict?: string
 }
 
-export type CallsState = { requests: Call[]; upcoming: Call[] }
-
 // Sample data from the design, where today is Monday, October 5.
 export const today = 5
 export const startOfDemo = 13 * 60 + 45
@@ -36,7 +34,7 @@ const slot = (start: number, minutes: number) => ({
   time: formatBlock({ start, end: start + minutes }),
 })
 
-export const initialCalls: CallsState = {
+const initialCalls: { requests: Call[]; upcoming: Call[] } = {
   requests: [
     {
       id: 'priya',
@@ -123,50 +121,53 @@ export function formatWait(minutes: number) {
 
 const byDate = (a: Call, b: Call) => a.day - b.day || a.start - b.start
 
-export type CallsContext = {
-  calls: CallsState
-  setCalls: (update: (calls: CallsState) => CallsState) => void
+type CallsStore = {
+  requests: Call[]
+  upcoming: Call[]
   /** The demo's time today, in minutes after midnight. */
   now: number
+  /** How many times the demo clock was moved by hand. */
+  jumps: number
   jumpTo: (time: number) => void
+  /** Moves the demo clock on by a minute. */
+  tick: () => void
+  acceptRequest: (request: Call) => void
+  declineRequest: (request: Call) => void
+  cancelCalls: (cancelled: Call[]) => void
 }
 
-/** The calls live in BookingsLayout, so they stay the same when moving between its pages. */
-export function useCalls() {
-  const { calls, setCalls, now, jumpTo } = useOutletContext<CallsContext>()
+/** The calls and the demo clock. They stay the same between pages and start over on a refresh. */
+export const useCallsStore = create<CallsStore>()((set) => ({
+  ...initialCalls,
+  now: startOfDemo,
+  jumps: 0,
 
-  const acceptRequest = (request: Call) => {
-    setCalls(({ requests, upcoming }) => ({
+  jumpTo: (time) => set(({ jumps }) => ({ now: time, jumps: jumps + 1 })),
+  tick: () => set(({ now }) => ({ now: now + 1 })),
+
+  acceptRequest: (request) => {
+    set(({ requests, upcoming }) => ({
       requests: requests.filter(({ id }) => id !== request.id),
       upcoming: [...upcoming, request].sort(byDate),
     }))
     toast.success(`Call with ${request.name} accepted.`)
-  }
+  },
 
-  const declineRequest = (request: Call) => {
-    setCalls((current) => ({
-      ...current,
-      requests: current.requests.filter(({ id }) => id !== request.id),
-    }))
+  declineRequest: (request) => {
+    set(({ requests }) => ({ requests: requests.filter(({ id }) => id !== request.id) }))
     const firstName = request.name.split(' ')[0]
     toast.success(`Request declined · ${firstName} is refunded ${request.price}`, {
       duration: 8000,
       action: {
         label: 'Undo',
         onClick: () =>
-          setCalls((current) => ({
-            ...current,
-            requests: [...current.requests, request].sort(byDate),
-          })),
+          set(({ requests }) => ({ requests: [...requests, request].sort(byDate) })),
       },
     })
-  }
+  },
 
-  const cancelCalls = (cancelled: Call[]) => {
-    setCalls((current) => ({
-      ...current,
-      upcoming: current.upcoming.filter((call) => !cancelled.includes(call)),
-    }))
+  cancelCalls: (cancelled) => {
+    set(({ upcoming }) => ({ upcoming: upcoming.filter((call) => !cancelled.includes(call)) }))
     const [first] = cancelled
     const message =
       cancelled.length === 1
@@ -177,21 +178,18 @@ export function useCalls() {
       action: {
         label: 'Undo',
         onClick: () =>
-          setCalls((current) => ({
-            ...current,
-            upcoming: [...current.upcoming, ...cancelled].sort(byDate),
-          })),
+          set(({ upcoming }) => ({ upcoming: [...upcoming, ...cancelled].sort(byDate) })),
       },
     })
-  }
+  },
+}))
+
+/** The store as the pages show it, without calls that have ended. */
+export function useCalls() {
+  const store = useCallsStore()
 
   return {
-    requests: calls.requests,
-    upcoming: calls.upcoming.filter((call) => callPhase(call, now) !== 'over'),
-    now,
-    jumpTo,
-    acceptRequest,
-    declineRequest,
-    cancelCalls,
+    ...store,
+    upcoming: store.upcoming.filter((call) => callPhase(call, store.now) !== 'over'),
   }
 }
