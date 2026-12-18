@@ -3,34 +3,34 @@ import { Dialog } from 'radix-ui'
 import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 type PopUpProps = {
-  /** The button that opens it. */
-  trigger: ReactNode
+  /** The button that opens it. Leave it out when `open` decides. */
+  trigger?: ReactNode
   /** Mounted each time the pop-up opens, so any form inside starts fresh. */
   children: ReactNode
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  className?: string
 }
 
 /** The white card over a dimmed page. It scrolls when the screen is too short for it. */
-export function PopUp({ trigger, children, open, onOpenChange }: PopUpProps) {
+export function PopUp({ trigger, children, open, onOpenChange, className }: PopUpProps) {
   return (
-    <Dialog.Root
-      open={open}
-      onOpenChange={(nowOpen) => {
-        // Clear older messages, which would cover the buttons on a phone.
-        if (nowOpen) toast.dismiss()
-        onOpenChange?.(nowOpen)
-      }}
-    >
-      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 overflow-y-auto bg-primary/45 data-closed:animate-out data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0">
           <div className="flex min-h-full items-center justify-center p-4">
             <Dialog.Content
               aria-describedby={undefined}
-              className="w-full max-w-[560px] rounded-[18px] bg-card p-5 shadow-[0_8px_24px_0_#00000033] outline-none sm:p-7"
+              // Clear older messages, which would cover the buttons on a phone.
+              onOpenAutoFocus={() => toast.dismiss()}
+              className={cn(
+                'w-full max-w-[560px] rounded-[18px] bg-card p-5 shadow-[0_8px_24px_0_#00000033] outline-none sm:p-7',
+                className,
+              )}
             >
               {children}
             </Dialog.Content>
