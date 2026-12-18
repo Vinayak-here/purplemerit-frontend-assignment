@@ -75,11 +75,60 @@ export function toggleDay(day: DayHours): DayHours {
   return day.on ? { ...day, on: false } : { on: true, blocks }
 }
 
+const midnight = 24 * 60
+const step = 30
+
+/** Every half hour of the day, ending with midnight. */
+export const timeSteps = Array.from({ length: midnight / step + 1 }, (_, index) => index * step)
+
+export function formatTime(minutes: number) {
+  const hour = Math.floor(minutes / 60) % 12 || 12
+  const half = minutes % midnight < midnight / 2 ? 'AM' : 'PM'
+  return `${hour}:${String(minutes % 60).padStart(2, '0')} ${half}`
+}
+
 /** "10:00 AM – 1:00 PM", or "3:00 – 6:00 PM" when both are in the same half of the day. */
 export function formatBlock({ start, end }: TimeBlock) {
-  const time = (minutes: number) =>
-    `${Math.floor(minutes / 60) % 12 || 12}:${String(minutes % 60).padStart(2, '0')}`
-  const half = (minutes: number) => (minutes % 1440 < 720 ? 'AM' : 'PM')
-  const startHalf = half(start) === half(end) ? '' : ` ${half(start)}`
-  return `${time(start)}${startHalf} – ${time(end)} ${half(end)}`
+  const from = formatTime(start)
+  const to = formatTime(end)
+  const sameHalf = from.slice(-2) === to.slice(-2) && end < midnight
+  return `${sameHalf ? from.slice(0, -3) : from} – ${to}`
+}
+
+/** Times inside a block, or touching it, are taken. */
+export function isInUse(time: number, blocks: TimeBlock[]) {
+  return blocks.some(({ start, end }) => time >= start && time <= end)
+}
+
+/** The latest a block can end when it starts at this time: before the next block, or midnight. */
+export function latestEnd(start: number, blocks: TimeBlock[]) {
+  const later = blocks.map((block) => block.start).filter((time) => time > start)
+  return later.length > 0 ? Math.min(...later) - step : midnight
+}
+
+export function canStartAt(time: number, blocks: TimeBlock[]) {
+  return !isInUse(time, blocks) && latestEnd(time, blocks) > time
+}
+
+/** Two hours from this start, or less when something is in the way. */
+export function blockFrom(start: number, blocks: TimeBlock[]): TimeBlock {
+  return { start, end: Math.min(start + 120, latestEnd(start, blocks)) }
+}
+
+/** New hours to offer: an hour after the last ones, or the first gap. Undefined when the day is full. */
+export function suggestBlock(blocks: TimeBlock[]): TimeBlock | undefined {
+  const afterLast = Math.max(...blocks.map(({ end }) => end)) + 60
+  const start = canStartAt(afterLast, blocks)
+    ? afterLast
+    : timeSteps.find((time) => canStartAt(time, blocks))
+  return start === undefined ? undefined : blockFrom(start, blocks)
+}
+
+/** Puts a day's hours in order. A day with none left is switched off. */
+export function dayWithBlocks(blocks: TimeBlock[]): DayHours {
+  return { on: blocks.length > 0, blocks: blocks.toSorted((a, b) => a.start - b.start) }
+}
+
+export function hasSameHours(a: DayHours, b: DayHours) {
+  return a.on === b.on && JSON.stringify(a.blocks) === JSON.stringify(b.blocks)
 }
