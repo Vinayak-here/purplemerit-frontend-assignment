@@ -86,7 +86,7 @@ export function AgentBanner() {
       <button
         type="button"
         onClick={() => showNotBuilt('The brands page')}
-        className="flex shrink-0 cursor-pointer items-center gap-1 rounded-sm font-semibold outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="tap-area flex shrink-0 cursor-pointer items-center gap-1 rounded-sm font-semibold outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         View all
         <ChevronRight aria-hidden className="size-3" />

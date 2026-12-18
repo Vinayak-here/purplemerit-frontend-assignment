@@ -25,7 +25,7 @@ export function DemoClock() {
             key={label}
             type="button"
             onClick={() => jumpTo(time)}
-            className="cursor-pointer rounded-sm font-semibold text-foreground underline underline-offset-2 outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="tap-area cursor-pointer rounded-sm font-semibold text-foreground underline underline-offset-2 outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {label}
           </button>

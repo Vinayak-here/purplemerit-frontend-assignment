@@ -82,7 +82,7 @@ export function AvailabilityPage() {
       <title>Availability &amp; pricing | Creators.app</title>
       <Link
         to={paths.calls}
-        className="flex items-center gap-1.5 self-start rounded-sm text-[13px]/[17px] font-medium text-muted-foreground outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="tap-area flex items-center gap-1.5 self-start rounded-sm text-[13px]/[17px] font-medium text-muted-foreground outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <ArrowLeft aria-hidden className="size-3.5" />
         Bookings
@@ -137,7 +137,7 @@ export function AvailabilityPage() {
 
       <Tabs.Content
         value="availability"
-        className="grid items-start gap-6 outline-none xl:grid-cols-[minmax(0,1fr)_360px]"
+        className="grid items-start gap-6 outline-none xl:grid-cols-[minmax(0,1fr)_320px] min-[87.5rem]:grid-cols-[minmax(0,1fr)_360px]"
       >
         <WeeklyHours week={draft.week} onChange={(week) => update({ week })} />
         <div className="flex flex-col gap-4">

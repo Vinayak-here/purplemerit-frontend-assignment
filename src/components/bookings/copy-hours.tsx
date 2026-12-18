@@ -20,7 +20,7 @@ export function CopyHours({ from, week, onCopy }: CopyHoursProps) {
       <Popover.Trigger
         disabled={!week[from].on}
         aria-label={`Copy ${dayNames[from]} hours`}
-        className="ml-auto cursor-pointer rounded-sm text-xs/4 font-medium text-tertiary-foreground outline-none hover:text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+        className="tap-area ml-auto cursor-pointer rounded-sm text-xs/4 font-medium text-tertiary-foreground outline-none hover:text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
       >
         Copy
       </Popover.Trigger>

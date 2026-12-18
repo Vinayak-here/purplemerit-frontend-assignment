@@ -99,6 +99,19 @@
  * Figma text styles. Named type-* rather than text-* so that cn() does not
  * mistake them for text colours and drop them.
  */
+/* Gives small text buttons a bigger area to tap on touch screens, without moving anything. */
+@utility tap-area {
+  position: relative;
+
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -8px -6px;
+    }
+  }
+}
+
 @utility type-subheading-lg {
   font-size: 1.25rem;
   line-height: 1.75rem;

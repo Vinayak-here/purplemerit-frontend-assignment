@@ -43,7 +43,7 @@ export function CallsPage() {
           <button
             type="button"
             onClick={() => showNotBuilt('The past calls page')}
-            className="flex cursor-pointer items-center gap-1 self-end rounded-sm text-sm/[18px] font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="tap-area flex cursor-pointer items-center gap-1 self-end rounded-sm text-sm/[18px] font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             Past calls
             <ChevronRight aria-hidden className="size-3" />

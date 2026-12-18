@@ -142,7 +142,7 @@ export function BookingRulesCard({ rules, onChange }: BookingRulesCardProps) {
       <button
         type="button"
         onClick={() => onChange(recommendedRules)}
-        className="cursor-pointer self-start rounded-sm text-xs/4 font-semibold outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="tap-area cursor-pointer self-start rounded-sm text-xs/4 font-semibold outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         Reset to recommended
       </button>
