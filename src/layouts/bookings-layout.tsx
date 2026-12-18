@@ -1,17 +1,30 @@
 import { Menu } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Outlet } from 'react-router'
+import { CallReminder } from '@/components/bookings/call-reminder'
 import { Sidebar } from '@/components/bookings/sidebar'
 import { BrandMark } from '@/components/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { initialCalls, type CallsContext } from '@/lib/calls'
+import { callPhase, initialCalls, startOfDemo, type CallsContext } from '@/lib/calls'
 import { paths } from '@/lib/paths'
 
 /** Dashboard frame: a fixed side menu on desktop, a top bar with a slide-in menu on smaller screens. */
 export function BookingsLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [calls, setCalls] = useState(initialCalls)
+  const [clock, setClock] = useState({ now: startOfDemo, jumps: 0 })
+  const { now, jumps } = clock
+
+  useEffect(() => {
+    const timer = setTimeout(() => setClock({ now: now + 1, jumps }), 60_000)
+    return () => clearTimeout(timer)
+  }, [now, jumps])
+
+  const jumpTo = (time: number) => setClock({ now: time, jumps: jumps + 1 })
+  const startingCall = calls.upcoming.find((call) =>
+    ['open', 'live'].includes(callPhase(call, now)),
+  )
 
   return (
     <div className="min-h-svh bg-card lg:pl-[266px]">
@@ -42,8 +55,11 @@ export function BookingsLayout() {
       </header>
 
       <main className="mx-auto max-w-[1280px] px-4 pt-6 pb-12 sm:px-10 lg:pt-10">
-        <Outlet context={{ calls, setCalls } satisfies CallsContext} />
+        <Outlet context={{ calls, setCalls, now, jumpTo } satisfies CallsContext} />
       </main>
+
+      {/* A new key after each jump brings back reminders that were closed. */}
+      <CallReminder key={jumps} call={startingCall} now={now} />
     </div>
   )
 }
