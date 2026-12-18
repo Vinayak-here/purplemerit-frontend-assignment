@@ -1,11 +1,24 @@
-import { Check, Plus, Shield } from 'lucide-react'
-import { Checkbox } from 'radix-ui'
-import { dayNames, formatBlock, toggleDay, type DayHours } from '@/lib/availability'
-import { showNotBuilt } from '@/lib/not-built'
+import { Plus, Shield } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { CheckBox } from '@/components/bookings/check-box'
+import { CopyHours } from '@/components/bookings/copy-hours'
+import { HoursEditor } from '@/components/bookings/hours-editor'
+import {
+  dayNames,
+  dayWithBlocks,
+  formatBlock,
+  suggestBlock,
+  toggleDay,
+  type DayHours,
+  type TimeBlock,
+} from '@/lib/availability'
 
 type WeeklyHoursProps = { week: DayHours[]; onChange: (week: DayHours[]) => void }
 
 export function WeeklyHours({ week, onChange }: WeeklyHoursProps) {
+  const changeDays = (indexes: number[], day: DayHours) =>
+    onChange(week.map((other, index) => (indexes.includes(index) ? day : other)))
+
   return (
     <section
       aria-labelledby="weekly-hours-heading"
@@ -25,11 +38,10 @@ export function WeeklyHours({ week, onChange }: WeeklyHoursProps) {
         {week.map((day, index) => (
           <DayRow
             key={dayNames[index]}
-            name={dayNames[index]}
-            day={day}
-            onToggle={() =>
-              onChange(week.map((other, i) => (i === index ? toggleDay(other) : other)))
-            }
+            index={index}
+            week={week}
+            onChange={(changed) => changeDays([index], changed)}
+            onCopy={(targets) => changeDays(targets, day)}
           />
         ))}
       </ul>
@@ -43,23 +55,45 @@ export function WeeklyHours({ week, onChange }: WeeklyHoursProps) {
   )
 }
 
-type DayRowProps = { name: string; day: DayHours; onToggle: () => void }
+type DayRowProps = {
+  index: number
+  week: DayHours[]
+  onChange: (day: DayHours) => void
+  onCopy: (targets: number[]) => void
+}
 
-function DayRow({ name, day, onToggle }: DayRowProps) {
+function DayRow({ index, week, onChange, onCopy }: DayRowProps) {
+  const day = week[index]
+  const name = dayNames[index]
   const id = `day-${name.toLowerCase()}`
+  const addRef = useRef<HTMLButtonElement>(null)
+  // The hours being changed, or 'new' while adding some.
+  const [editing, setEditing] = useState<TimeBlock | 'new'>()
+  const suggestion = suggestBlock(day.blocks)
+  // Copying over this day can replace the hours that were being changed.
+  const isEditing = editing === 'new' || (editing && day.blocks.includes(editing))
+
+  const closeEditor = () => {
+    setEditing(undefined)
+    requestAnimationFrame(() => addRef.current?.focus())
+  }
+
+  const replaceBlock = (old: TimeBlock | undefined, ...added: TimeBlock[]) => {
+    onChange(dayWithBlocks([...day.blocks.filter((block) => block !== old), ...added]))
+    closeEditor()
+  }
 
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2.5 py-3 text-[13px]/[17px]">
-      <Checkbox.Root
+      <CheckBox
         id={id}
         checked={day.on}
-        onCheckedChange={onToggle}
-        className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border-[1.5px] border-[#d8d5cf] bg-card text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:border-primary data-[state=checked]:bg-primary"
-      >
-        <Checkbox.Indicator>
-          <Check aria-hidden className="size-[13px]" strokeWidth={3} />
-        </Checkbox.Indicator>
-      </Checkbox.Root>
+        onCheckedChange={() => {
+          setEditing(undefined)
+          onChange(toggleDay(day))
+        }}
+        className="size-5"
+      />
       <label
         htmlFor={id}
         className={`w-[100px] cursor-pointer text-sm/[18px] ${day.on ? 'font-semibold text-primary' : 'font-medium text-tertiary-foreground'}`}
@@ -70,35 +104,53 @@ function DayRow({ name, day, onToggle }: DayRowProps) {
       <div className="order-last flex w-full flex-wrap items-center gap-2 pl-9 sm:order-none sm:w-auto sm:flex-1 sm:pl-0">
         {day.on ? (
           <>
-            {day.blocks.map((block) => (
-              <span
-                key={block.start}
-                className="rounded-lg border border-[#d8d5cf] px-3 py-[7px] font-medium text-primary"
+            {day.blocks.map((block) =>
+              block === editing ? (
+                <HoursEditor
+                  key={block.start}
+                  initial={block}
+                  others={day.blocks.filter((other) => other !== block)}
+                  onSave={(changed) => replaceBlock(block, changed)}
+                  onRemove={() => replaceBlock(block)}
+                  onCancel={closeEditor}
+                />
+              ) : (
+                <button
+                  key={block.start}
+                  type="button"
+                  aria-label={`Change ${name}, ${formatBlock(block)}`}
+                  onClick={() => setEditing(block)}
+                  className="cursor-pointer rounded-lg border border-[#d8d5cf] px-3 py-[7px] font-medium text-primary outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {formatBlock(block)}
+                </button>
+              ),
+            )}
+            {editing === 'new' && suggestion && (
+              <HoursEditor
+                initial={suggestion}
+                others={day.blocks}
+                onSave={(added) => replaceBlock(undefined, added)}
+                onCancel={closeEditor}
+              />
+            )}
+            {!isEditing && suggestion && (
+              <button
+                ref={addRef}
+                type="button"
+                aria-label={`Add hours on ${name}`}
+                onClick={() => setEditing('new')}
+                className="flex size-[30px] cursor-pointer items-center justify-center rounded-lg border outline-none hover:bg-subtle focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                {formatBlock(block)}
-              </span>
-            ))}
-            <button
-              type="button"
-              aria-label={`Add hours on ${name}`}
-              onClick={() => showNotBuilt('Adding hours')}
-              className="flex size-[30px] cursor-pointer items-center justify-center rounded-lg border outline-none hover:bg-subtle focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <Plus aria-hidden className="size-3.5" />
-            </button>
+                <Plus aria-hidden className="size-3.5" />
+              </button>
+            )}
           </>
         ) : (
           <span className="text-tertiary-foreground">Unavailable</span>
         )}
       </div>
-      <button
-        type="button"
-        aria-label={`Copy ${name} hours`}
-        onClick={() => showNotBuilt('Copying hours')}
-        className="ml-auto cursor-pointer rounded-sm text-xs/4 font-medium text-tertiary-foreground outline-none hover:text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        Copy
-      </button>
+      <CopyHours from={index} week={week} onCopy={onCopy} />
     </li>
   )
 }
