@@ -18,13 +18,13 @@ export function PhonePage() {
         submitLabel="Send Code"
         initialValue={phone}
         isValid={isValidPhone}
+        errorMessage="Please enter a valid mobile number."
+        className="last-of-type:pb-8"
         onSubmit={(value) => {
           const state: AuthState = { phone: value }
           navigate(paths.otp, { state })
         }}
       />
-      {/* The Figma keeps the divider here, with nothing below it. */}
-      <div aria-hidden className="h-12 border-t border-border-subtle" />
     </>
   )
 }

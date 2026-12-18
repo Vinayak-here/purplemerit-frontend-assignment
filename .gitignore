@@ -39,3 +39,6 @@ coverage
 # OS files
 Thumbs.db
 Desktop.ini
+
+# Local Figma exports
+figma-spec

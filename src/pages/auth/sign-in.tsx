@@ -26,6 +26,7 @@ export function SignInPage() {
         submitLabel="Continue with Email"
         initialValue={email}
         isValid={isValidEmail}
+        errorMessage="Please enter a valid email address."
         onSubmit={(value) => {
           const state: AuthState = { email: value }
           navigate(isRegistered(value) ? paths.emailExisting : paths.emailNew, { state })
@@ -38,7 +39,7 @@ export function SignInPage() {
             key={label}
             variant="secondary"
             size="xl"
-            className="rounded-xl border-border"
+            className="h-10.5 rounded-xl border-border"
             onClick={() => navigate(paths.profile)}
           >
             <Icon />

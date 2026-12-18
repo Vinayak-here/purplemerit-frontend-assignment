@@ -1,8 +1,8 @@
-import { TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
-import { AccountHeader } from '@/components/auth/account-header'
+import { FieldError } from '@/components/auth/field-error'
 import { PasswordInput } from '@/components/auth/password-input'
+import { StepHeader } from '@/components/auth/step-header'
 import { Button } from '@/components/ui/button'
 import { AuthSection } from '@/layouts/auth-layout'
 import { isStrongPassword, useAuthState, type AuthState } from '@/lib/auth'
@@ -16,13 +16,15 @@ export function EmailNewPage() {
 
   if (!email) return <Navigate to={paths.signIn} replace />
 
+  const state: AuthState = { email }
   const strong = isStrongPassword(password)
   const showError = checked && password !== '' && !strong
 
   return (
     <AuthSection>
-      <AccountHeader
-        email={email}
+      <StepHeader
+        backTo={paths.signIn}
+        state={state}
         title="Create a password"
         description="You're creating a new Creators.app account."
       />
@@ -30,7 +32,6 @@ export function EmailNewPage() {
         className="flex flex-col gap-6"
         onSubmit={(event) => {
           event.preventDefault()
-          const state: AuthState = { email }
           if (strong) navigate(paths.profile, { state })
         }}
       >
@@ -50,18 +51,15 @@ export function EmailNewPage() {
               if (event.key === 'Enter') setChecked(true)
             }}
           />
-          <p id="password-help" aria-live="polite" className="type-error">
-            {showError ? (
-              <span className="flex items-start gap-1.5 text-destructive">
-                <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
-                Password must be 8+ characters and include a letter, a number, and a symbol.
-              </span>
-            ) : (
-              <span className="text-tertiary-foreground">
-                Use 8+ characters with a mix of letters, numbers &amp; symbols.
-              </span>
-            )}
-          </p>
+          {showError ? (
+            <FieldError id="password-help">
+              Password must be 8+ characters and include a letter, a number, and a symbol.
+            </FieldError>
+          ) : (
+            <p id="password-help" className="type-error text-tertiary-foreground">
+              Use 8+ characters with a mix of letters, numbers &amp; symbols.
+            </p>
+          )}
         </div>
         <Button type="submit" size="xl" disabled={!strong}>
           Create Account
