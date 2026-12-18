@@ -1,23 +1,35 @@
 import { Phone, Video } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
+import ananyaRao from '@/assets/avatars/ananya-rao.png'
+import kabirSingh from '@/assets/avatars/kabir-singh.png'
+import meeraIyer from '@/assets/avatars/meera-iyer.png'
+import priyaSharma from '@/assets/avatars/priya-sharma.png'
+import rohanMehta from '@/assets/avatars/rohan-mehta.png'
 import { Button } from '@/components/ui/button'
 import type { Call } from '@/lib/calls'
+import { cn } from '@/lib/utils'
 
-const tints = ['bg-brand-25', 'bg-success-muted', 'bg-brand-50']
+const faces: Record<string, string> = {
+  'Ananya Rao': ananyaRao,
+  'Kabir Singh': kabirSingh,
+  'Meera Iyer': meeraIyer,
+  'Priya Sharma': priyaSharma,
+  'Rohan Mehta': rohanMehta,
+}
 
-export function PersonAvatar({ name }: { name: string }) {
-  const initials = name
-    .split(' ')
-    .map((word) => word[0])
-    .join('')
-  // The same person always gets the same colour.
-  const tint = tints[(name.length + name.charCodeAt(0)) % tints.length]
+/** The person's face, or their first letter when there is no picture. */
+export function PersonAvatar({ name, className }: { name: string; className?: string }) {
+  const face = faces[name]
+  if (face) return <img src={face} alt="" className={cn('size-6 shrink-0 rounded-full', className)} />
   return (
     <span
       aria-hidden
-      className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-foreground ${tint}`}
+      className={cn(
+        'flex size-6 shrink-0 items-center justify-center rounded-full bg-subtle text-[9px] font-semibold',
+        className,
+      )}
     >
-      {initials}
+      {name[0]}
     </span>
   )
 }
