@@ -1,13 +1,13 @@
-import { Clock, Ellipsis } from 'lucide-react'
+import { Clock } from 'lucide-react'
 import { CallDetails } from '@/components/bookings/call-details'
+import { CallMenu } from '@/components/bookings/call-menu'
 import {
   CallKindIcon,
   CardButton,
   ListHeading,
   PersonAvatar,
 } from '@/components/bookings/call-parts'
-import { Button } from '@/components/ui/button'
-import { today, useCalls, type Call } from '@/lib/calls'
+import { callPhase, formatWait, today, useCalls, type Call } from '@/lib/calls'
 import { showNotBuilt } from '@/lib/not-built'
 import { cn } from '@/lib/utils'
 
@@ -19,11 +19,17 @@ export function UpcomingCalls() {
       <ListHeading id="upcoming-heading" count={upcoming.length}>
         Upcoming
       </ListHeading>
-      <ul className="divide-y rounded-[14px] border">
-        {upcoming.map((call) => (
-          <UpcomingRow key={call.id} call={call} />
-        ))}
-      </ul>
+      {upcoming.length === 0 ? (
+        <p className="rounded-[14px] border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
+          No calls booked. Calls you accept will show up here.
+        </p>
+      ) : (
+        <ul className="divide-y rounded-[14px] border">
+          {upcoming.map((call) => (
+            <UpcomingRow key={call.id} call={call} />
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
@@ -62,24 +68,49 @@ function UpcomingRow({ call }: { call: Call }) {
       </div>
       <div className="ml-auto flex items-center gap-4">
         {isToday ? (
-          <p className="flex items-center gap-1.5 px-2.5 text-xs/4 font-medium">
-            <Clock aria-hidden className="size-3" />
-            Starts in 2h 15m
-          </p>
+          <TodayStatus call={call} />
         ) : (
           <CallDetails call={call}>
             <CardButton variant="outline">Details</CardButton>
           </CallDetails>
         )}
-        <Button
-          variant="ghost"
-          aria-label={`More options for the call with ${name}`}
-          onClick={() => showNotBuilt('The more menu')}
-          className="size-[34px] p-0"
-        >
-          <Ellipsis aria-hidden />
-        </Button>
+        <CallMenu call={call} />
       </div>
     </li>
+  )
+}
+
+/** How soon today's call starts, with a join button once the lobby is open. */
+function TodayStatus({ call }: { call: Call }) {
+  const { now } = useCalls()
+  const phase = callPhase(call, now)
+  const isLive = phase === 'live'
+
+  return (
+    <>
+      <p
+        className={cn(
+          'flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs/4 font-medium',
+          phase === 'open' && 'bg-[#eafaf0] text-[#24784e]',
+          isLive && 'bg-[#ffebeb] text-[#be2828]',
+        )}
+      >
+        {isLive ? (
+          <span aria-hidden className="size-1.5 rounded-full bg-[#d94848]" />
+        ) : (
+          <Clock aria-hidden className="size-3" />
+        )}
+        {isLive ? 'Live' : `Starts in ${formatWait(call.start - now)}`}
+      </p>
+      {phase !== 'later' && (
+        <CardButton
+          variant={isLive ? 'destructive' : 'default'}
+          onClick={() => showNotBuilt('The call lobby')}
+        >
+          <CallKindIcon kind={call.kind} className="size-3.5" />
+          {isLive ? 'Join now' : 'Join'}
+        </CardButton>
+      )}
+    </>
   )
 }
