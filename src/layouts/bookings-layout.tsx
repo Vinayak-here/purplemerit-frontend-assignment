@@ -6,11 +6,13 @@ import { BrandMark } from '@/components/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Toaster } from '@/components/ui/sonner'
+import { initialCalls, type CallsContext } from '@/lib/calls'
 import { paths } from '@/lib/paths'
 
 /** Dashboard frame: a fixed side menu on desktop, a top bar with a slide-in menu on smaller screens. */
 export function BookingsLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [calls, setCalls] = useState(initialCalls)
 
   return (
     <div className="min-h-svh bg-card lg:pl-[266px]">
@@ -41,7 +43,7 @@ export function BookingsLayout() {
       </header>
 
       <main className="mx-auto max-w-[1280px] px-4 pt-6 pb-12 sm:px-10 lg:pt-10">
-        <Outlet />
+        <Outlet context={{ calls, setCalls } satisfies CallsContext} />
       </main>
       <Toaster position="bottom-center" />
     </div>

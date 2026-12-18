@@ -13,9 +13,9 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
-import { toast } from 'sonner'
 import { BrandMark } from '@/components/brand-mark'
 import { getAccount } from '@/lib/account'
+import { showNotBuilt } from '@/lib/not-built'
 import { paths } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 
@@ -50,9 +50,6 @@ const menu: { title: string; items: MenuItem[] }[] = [
 
 const itemStyle =
   'flex h-[42px] w-full cursor-pointer items-center gap-2.5 rounded-lg border border-transparent px-2.5 text-left outline-none hover:bg-card/60 focus-visible:ring-3 focus-visible:ring-ring/50'
-
-// Only Bookings is part of this project, so the other menu items say so.
-const showNotBuilt = (label: string) => toast.info(`${label} isn't part of this demo.`)
 
 /** Dashboard menu. `onNavigate` lets the phone version close itself. */
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {

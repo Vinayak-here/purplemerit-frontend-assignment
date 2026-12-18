@@ -1,7 +1,11 @@
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
+import { CallRequests } from '@/components/bookings/call-requests'
 import { CallStats } from '@/components/bookings/call-stats'
+import { AgentBanner, NextCall } from '@/components/bookings/next-call'
+import { UpcomingCalls } from '@/components/bookings/upcoming-calls'
 import { Button } from '@/components/ui/button'
+import { showNotBuilt } from '@/lib/not-built'
 import { paths } from '@/lib/paths'
 
 export function CallsPage() {
@@ -27,6 +31,25 @@ export function CallsPage() {
         </Button>
       </header>
       <CallStats />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        {/* Below desktop width the next call comes first. */}
+        <div className="flex flex-col gap-4 xl:order-last">
+          <NextCall />
+          <AgentBanner />
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <button
+            type="button"
+            onClick={() => showNotBuilt('The past calls page')}
+            className="flex cursor-pointer items-center gap-1 self-end rounded-sm text-sm/[18px] font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Past calls
+            <ChevronRight aria-hidden className="size-3" />
+          </button>
+          <CallRequests />
+          <UpcomingCalls />
+        </div>
+      </div>
     </div>
   )
 }
