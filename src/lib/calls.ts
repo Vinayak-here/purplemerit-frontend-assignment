@@ -11,17 +11,16 @@ export type Call = {
   /** Day of the month. Every sample call is in October. */
   day: number
   time: string
-}
-
-export type CallRequest = Call & {
-  handle: string
-  history: string
-  respondIn: string
+  handle?: string
+  fanSince?: string
+  history?: string
+  message?: string
+  respondIn?: string
   /** Other people asking for the same time. */
   conflict?: string
 }
 
-export type CallsState = { requests: CallRequest[]; upcoming: Call[] }
+export type CallsState = { requests: Call[]; upcoming: Call[] }
 
 // Sample data from the design, where today is Monday, October 5.
 export const today = 5
@@ -32,7 +31,10 @@ export const initialCalls: CallsState = {
       id: 'priya',
       name: 'Priya Sharma',
       handle: '@priya.wellness',
+      fanSince: 'Aug 2026',
       history: 'First-time booking',
+      message:
+        'Excited to chat about my wellness routine — first time booking! I’d love tips on building a morning habit.',
       kind: 'Video',
       minutes: 30,
       price: '₹1,500',
@@ -46,7 +48,9 @@ export const initialCalls: CallsState = {
       id: 'rohan',
       name: 'Rohan Mehta',
       handle: '@rohan.lifts',
+      fanSince: 'May 2026',
       history: 'Booked 2 calls before',
+      message: 'Quick fitness Q&A, following up on your last reel.',
       kind: 'Voice',
       minutes: 15,
       price: '₹800',
@@ -99,7 +103,7 @@ export type CallsContext = {
 export function useCalls() {
   const { calls, setCalls } = useOutletContext<CallsContext>()
 
-  const acceptRequest = (request: CallRequest) => {
+  const acceptRequest = (request: Call) => {
     setCalls(({ requests, upcoming }) => ({
       requests: requests.filter(({ id }) => id !== request.id),
       upcoming: [...upcoming, request].sort((a, b) => a.day - b.day),

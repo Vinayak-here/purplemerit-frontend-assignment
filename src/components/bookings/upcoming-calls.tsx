@@ -1,4 +1,5 @@
 import { Clock, Ellipsis } from 'lucide-react'
+import { CallDetails } from '@/components/bookings/call-details'
 import {
   CallKindIcon,
   CardButton,
@@ -66,9 +67,9 @@ function UpcomingRow({ call }: { call: Call }) {
             Starts in 2h 15m
           </p>
         ) : (
-          <CardButton variant="outline" onClick={() => showNotBuilt('The details panel')}>
-            Details
-          </CardButton>
+          <CallDetails call={call}>
+            <CardButton variant="outline">Details</CardButton>
+          </CallDetails>
         )}
         <Button
           variant="ghost"

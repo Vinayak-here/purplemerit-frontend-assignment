@@ -1,11 +1,12 @@
 import { CalendarDays, ChevronRight, Clock } from 'lucide-react'
+import { CallDetails } from '@/components/bookings/call-details'
 import {
   CallKindIcon,
   CardButton,
   ListHeading,
   PersonAvatar,
 } from '@/components/bookings/call-parts'
-import { useCalls, type CallRequest } from '@/lib/calls'
+import { useCalls, type Call } from '@/lib/calls'
 import { showNotBuilt } from '@/lib/not-built'
 
 export function CallRequests() {
@@ -40,11 +41,11 @@ export function CallRequests() {
   )
 }
 
-function RequestCard({ request, onAccept }: { request: CallRequest; onAccept: () => void }) {
+function RequestCard({ request, onAccept }: { request: Call; onAccept: () => void }) {
   const { name, handle, history, kind, minutes, price, weekday, day, time } = request
 
   return (
-    <li className="flex flex-col gap-3.5 rounded-[14px] border p-5 text-[13px]/[17px]">
+    <li className="flex flex-col gap-3.5 rounded-[14px] border p-5 text-[13px]/[17px] has-data-[state=open]:border-primary has-data-[state=open]:ring-1 has-data-[state=open]:ring-primary">
       <div className="flex items-start gap-2">
         <PersonAvatar name={name} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -82,14 +83,15 @@ function RequestCard({ request, onAccept }: { request: CallRequest; onAccept: ()
       </div>
 
       <div className="flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={() => showNotBuilt('The details panel')}
-          className="mr-auto flex cursor-pointer items-center gap-1 rounded-sm font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          View details
-          <ChevronRight aria-hidden className="size-3" />
-        </button>
+        <CallDetails call={request} onAccept={onAccept}>
+          <button
+            type="button"
+            className="mr-auto flex cursor-pointer items-center gap-1 rounded-sm font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            View details
+            <ChevronRight aria-hidden className="size-3" />
+          </button>
+        </CallDetails>
         <CardButton variant="outline" onClick={() => showNotBuilt('Declining')}>
           Decline
         </CardButton>
