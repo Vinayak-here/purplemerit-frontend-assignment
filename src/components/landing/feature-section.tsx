@@ -29,7 +29,7 @@ export function FeatureSection({
       id={id}
       aria-labelledby={`${id}-heading`}
       className={cn(
-        'mx-auto grid max-w-[1048px] scroll-mt-6 items-center gap-10 px-6 py-12 lg:gap-16 lg:py-16',
+        'mx-auto grid max-w-[1048px] scroll-mt-12 items-center gap-8 px-4 py-10 sm:px-6 md:gap-10 lg:scroll-mt-6 lg:gap-16 lg:py-16',
         pictureFirst
           ? 'lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]'
           : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]',

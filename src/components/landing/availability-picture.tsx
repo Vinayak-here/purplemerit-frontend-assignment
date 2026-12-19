@@ -37,7 +37,7 @@ export function AvailabilityPicture() {
   return (
     <div
       aria-hidden
-      className="flex flex-col items-center justify-center gap-3 rounded-3xl bg-violet-100 px-4 py-10 select-none sm:px-10 lg:min-h-[460px]"
+      className="flex flex-col items-center justify-center gap-3 rounded-3xl bg-violet-100 p-3 select-none sm:p-10 lg:min-h-[460px]"
     >
       <div className="w-full max-w-[440px] rounded-2xl border bg-card p-4 shadow-md sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -6,7 +6,7 @@ export function PaidCallsPicture() {
   return (
     <div
       aria-hidden
-      className="flex flex-col items-center justify-center rounded-3xl bg-violet-100 px-4 py-10 text-[13px]/[17px] select-none sm:px-10 lg:min-h-[460px]"
+      className="flex flex-col items-center justify-center rounded-3xl bg-violet-100 p-3 text-[13px]/[17px] select-none sm:p-10 lg:min-h-[460px]"
     >
       <div className="flex w-full max-w-[400px] flex-col gap-3.5 rounded-2xl border bg-card p-5 shadow-md">
         <div className="flex items-start gap-3">
