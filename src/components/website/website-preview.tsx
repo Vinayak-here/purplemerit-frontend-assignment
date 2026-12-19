@@ -8,12 +8,14 @@ type WebsitePreviewProps = {
   profile: Profile
   color: string
   font: string
-  /** Shows only the top of the website, without scrolling. */
+  /** Shows only the top of the website, without scrolling. Small screens get its phone layout. */
   still?: boolean
 }
 
 /** The width the small website is drawn at. On narrower screens all of it shrinks. */
 const siteWidth = 791
+/** The same for its phone layout, which is only the profile column. */
+const phoneSiteWidth = 255
 
 const highlights = ['Yoga', 'Recipes', 'Studio', 'Q&A', 'Travel', 'Tips']
 
@@ -30,11 +32,13 @@ const plans = [
 /** Picture of the creator's website in a browser frame. Its buttons do nothing. */
 export function WebsitePreview({ profile, color, font, still }: WebsitePreviewProps) {
   const viewport = useRef<HTMLDivElement>(null)
-  const [scale, setScale] = useState(1)
+  const [width, setWidth] = useState(siteWidth)
+  const isPhone = still && width < 480
+  const drawnWidth = isPhone ? phoneSiteWidth : siteWidth
 
   useLayoutEffect(() => {
     const element = viewport.current!
-    const fit = () => setScale(element.clientWidth / siteWidth)
+    const fit = () => setWidth(element.clientWidth)
     // Measure before the first paint, so the site never flashes at full size.
     fit()
     const observer = new ResizeObserver(fit)
@@ -59,23 +63,36 @@ export function WebsitePreview({ profile, color, font, still }: WebsitePreviewPr
         aria-label="Website preview"
         className={cn(
           'outline-none [scrollbar-color:#8a8a94_#d9d9d9] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
-          still
-            ? 'aspect-[800/560] overflow-hidden'
-            : 'aspect-[800/719] overflow-x-hidden overflow-y-scroll',
+          still ? 'overflow-hidden' : 'aspect-[800/719] overflow-x-hidden overflow-y-scroll',
+          still && (isPhone ? 'aspect-[255/440]' : 'aspect-[800/560]'),
         )}
       >
         <div
           aria-hidden
           className="text-[8.8px]/[11px] select-none [&_svg]:shrink-0"
           style={
-            { width: siteWidth, zoom: scale, fontFamily: font, '--site': color } as CSSProperties
+            {
+              width: drawnWidth,
+              zoom: width / drawnWidth,
+              fontFamily: font,
+              '--site': color,
+            } as CSSProperties
           }
         >
           <SiteHeader />
-          <div className="flex items-start gap-[13px] px-11 pt-[27px] pb-8">
+          <div
+            className={cn(
+              'flex items-start gap-[13px] pb-8',
+              isPhone ? 'px-[22px] pt-4' : 'px-11 pt-[27px]',
+            )}
+          >
             <ProfileColumn profile={profile} />
-            <PostsColumn />
-            <PlansColumn />
+            {!isPhone && (
+              <>
+                <PostsColumn />
+                <PlansColumn />
+              </>
+            )}
           </div>
           <SiteFooter profile={profile} />
         </div>
