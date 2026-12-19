@@ -64,7 +64,7 @@ export function WebsitePreview({ profile, color, font, still }: WebsitePreviewPr
         className={cn(
           'outline-none [scrollbar-color:#8a8a94_#d9d9d9] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
           still ? 'overflow-hidden' : 'aspect-[800/719] overflow-x-hidden overflow-y-scroll',
-          still && (isPhone ? 'aspect-[255/440]' : 'aspect-[800/560]'),
+          still && (isPhone ? 'aspect-[255/370]' : 'aspect-[800/560]'),
         )}
       >
         <div
@@ -86,7 +86,7 @@ export function WebsitePreview({ profile, color, font, still }: WebsitePreviewPr
               isPhone ? 'px-[22px] pt-4' : 'px-11 pt-[27px]',
             )}
           >
-            <ProfileColumn profile={profile} />
+            <ProfileColumn profile={profile} short={isPhone} />
             {!isPhone && (
               <>
                 <PostsColumn />
@@ -123,11 +123,15 @@ function SiteHeader() {
   )
 }
 
-function ProfileColumn({ profile }: { profile: Profile }) {
+function ProfileColumn({ profile, short }: { profile: Profile; short?: boolean }) {
   return (
     <div className="flex w-[211px] shrink-0 flex-col gap-[14px]">
       <div className="flex flex-col items-center rounded-[13px] bg-background pb-3">
-        <img src={heroImage} alt="" className="h-[220px] w-full rounded-[13px] object-cover" />
+        <img
+          src={heroImage}
+          alt=""
+          className={cn('w-full rounded-[13px] object-cover', short ? 'h-[150px]' : 'h-[220px]')}
+        />
         <img
           src={profile.photo}
           alt=""

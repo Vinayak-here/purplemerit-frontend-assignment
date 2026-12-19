@@ -25,39 +25,39 @@ export function LandingPage() {
       <LandingHeader />
 
       <main className="bg-secondary">
-        <section className="flex flex-col items-center gap-5 px-4 py-12 text-center sm:px-6 md:py-24">
-          <p className="text-xs tracking-[1.2px] text-tertiary-foreground uppercase">
+        <section className="flex flex-col items-center gap-4 px-5 pt-10 pb-8 text-center sm:gap-5 sm:px-6 sm:py-12 md:py-24">
+          <p className="text-[11px]/4 tracking-[1.2px] text-tertiary-foreground uppercase sm:text-xs">
             For creators and their fans
           </p>
-          <h1 className="max-w-[760px] text-4xl font-bold text-balance md:text-5xl">
+          <h1 className="max-w-[760px] text-[32px]/[38px] font-bold text-balance sm:text-4xl md:text-5xl">
             Get closer to your fans, on your schedule.
           </h1>
-          <p className="max-w-[560px] text-lg text-pretty text-muted-foreground">
+          <p className="max-w-[560px] text-base text-pretty text-muted-foreground sm:text-lg">
             Offer 1:1 video calls without the DMs, spreadsheets or payment chasing. Set your
             availability once and we handle the rest.
           </p>
-          <div className="flex w-full flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild className="h-12 px-6">
+          <div className="flex justify-center gap-2.5 sm:gap-3">
+            <Button asChild className="h-11 px-5 text-sm sm:h-12 sm:px-6 sm:text-base">
               <Link to={paths.signIn}>Get Started</Link>
             </Button>
-            <Button asChild variant="outline" className="h-12 bg-card px-6">
+            <Button asChild variant="outline" className="h-11 bg-card px-5 text-sm sm:h-12 sm:px-6 sm:text-base">
               <a href="#how-it-works">Learn More</a>
             </Button>
           </div>
           <CallsPreview />
         </section>
 
-        <section id="how-it-works" className="mx-auto max-w-[1000px] scroll-mt-16 px-4 py-12 sm:px-6 md:py-16">
-          <h2 className="text-center text-3xl font-semibold">How it works</h2>
-          <ol className="mt-8 grid gap-6 md:mt-10 md:grid-cols-3 md:gap-8">
+        <section id="how-it-works" className="mx-auto max-w-[1000px] scroll-mt-12 px-5 py-8 sm:px-6 sm:py-12 md:py-16">
+          <h2 className="text-center text-2xl font-semibold sm:text-3xl">How it works</h2>
+          <ol className="mt-6 grid gap-5 sm:mt-8 sm:gap-6 md:mt-10 md:grid-cols-3 md:gap-8">
             {steps.map(({ title, text }, index) => (
-              <li key={title} className="flex gap-4 md:flex-col md:gap-2">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-500">
+              <li key={title} className="flex gap-3.5 md:flex-col md:gap-2">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[13px] font-semibold text-violet-500 sm:size-8 sm:text-sm">
                   {index + 1}
                 </span>
                 <div className="flex flex-col gap-1 md:gap-2">
-                  <h3 className="type-subheading">{title}</h3>
-                  <p className="text-muted-foreground">{text}</p>
+                  <h3 className="text-base/7 font-medium sm:text-lg/7">{title}</h3>
+                  <p className="text-sm/5 text-muted-foreground sm:text-base/6">{text}</p>
                 </div>
               </li>
             ))}

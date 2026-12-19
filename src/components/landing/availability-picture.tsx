@@ -37,7 +37,7 @@ export function AvailabilityPicture() {
   return (
     <div
       aria-hidden
-      className="flex flex-col items-center justify-center gap-3 rounded-3xl bg-violet-100 p-3 select-none sm:p-10 lg:min-h-[460px]"
+      className="flex flex-col items-center justify-center gap-2.5 rounded-3xl bg-violet-100 p-3 select-none sm:gap-3 sm:p-10 lg:min-h-[460px]"
     >
       <div className="w-full max-w-[440px] rounded-2xl border bg-card p-4 shadow-md sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -55,7 +55,7 @@ export function AvailabilityPicture() {
         </div>
 
         <div className="mt-4 flex gap-2">
-          <div className="relative mt-6 h-[200px] w-9 shrink-0 text-[10px]/3 text-tertiary-foreground">
+          <div className="relative mt-6 h-[160px] sm:h-[200px] w-9 shrink-0 text-[10px]/3 text-tertiary-foreground">
             {hourLabels.map(({ hour, label }) => (
               <span
                 key={hour}
@@ -77,7 +77,7 @@ export function AvailabilityPicture() {
                 >
                   {day}
                 </p>
-                <div className="relative h-[200px] rounded-md bg-subtle">
+                <div className="relative h-[160px] sm:h-[200px] rounded-md bg-subtle">
                   {slots.map(({ start, end, booked }) => (
                     <span
                       key={start}
@@ -95,14 +95,14 @@ export function AvailabilityPicture() {
         </div>
       </div>
 
-      <div className="grid w-full max-w-[440px] grid-cols-2 gap-3 text-[13px]/[17px]">
+      <div className="grid w-full max-w-[440px] grid-cols-2 gap-2.5 text-xs/[17px] sm:gap-3 sm:text-[13px]/[17px]">
         {prices.map(({ icon: Icon, label, price }) => (
-          <div key={label} className="flex flex-col gap-1.5 rounded-2xl border bg-card p-4 shadow-md">
-            <p className="flex items-center gap-1.5 text-muted-foreground">
-              <Icon className="size-3.5 shrink-0" />
+          <div key={label} className="flex flex-col gap-1 rounded-2xl border bg-card px-3.5 py-3 shadow-md sm:gap-1.5 sm:p-4">
+            <p className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
+              <Icon className="size-3.5 shrink-0 max-[359px]:hidden" />
               {label}
             </p>
-            <p className="text-lg/6 font-semibold text-primary">{price}</p>
+            <p className="text-base/6 font-semibold text-primary sm:text-lg/6">{price}</p>
           </div>
         ))}
       </div>

@@ -16,7 +16,7 @@ const navLinks = [
 /** Top bar of the landing page. On phones and tablets it stays in view and its links are in a menu. */
 export function LandingHeader() {
   return (
-    <header className="top-0 z-40 flex items-center justify-between gap-2 bg-background px-4 py-3 max-lg:sticky sm:px-6 lg:py-4">
+    <header className="top-0 z-40 flex items-center justify-between gap-2 bg-background px-5 py-2.5 max-lg:sticky sm:px-6 sm:py-3 lg:py-4">
       <Link to={paths.landing} className="type-label flex items-center gap-2">
         <BrandMark className="size-7" />
         Creators.app
@@ -36,7 +36,7 @@ export function LandingHeader() {
         <Button asChild variant="ghost" className="h-9 px-3 text-sm max-sm:hidden">
           <Link to={paths.signIn}>Sign In</Link>
         </Button>
-        <Button asChild className="h-10 px-4 text-sm lg:h-9">
+        <Button asChild className="h-9 px-3.5 text-[13px] sm:px-4 sm:text-sm">
           <Link to={paths.signIn}>
             <span className="sm:hidden">Join</span>
             <span className="max-sm:hidden">Join as a Creator</span>
@@ -67,7 +67,7 @@ function PhoneMenu() {
           // The login pop-up has just opened, so leave the focus in it.
           if (pathname !== paths.landing) event.preventDefault()
         }}
-        className="gap-6 px-5 pt-5 pb-8 text-base data-[side=right]:w-[280px]"
+        className="gap-4 p-5 text-[15px] data-[side=right]:w-[264px]"
       >
         <SheetTitle className="text-base font-semibold">Menu</SheetTitle>
         <nav aria-label="Main" className="flex flex-col">
@@ -76,18 +76,22 @@ function PhoneMenu() {
               key={id}
               href={`#${id}`}
               onClick={close}
-              className="border-b border-border-subtle py-3.5 font-medium"
+              className="border-b border-border-subtle py-3 font-medium"
             >
               {label}
             </a>
           ))}
         </nav>
-        <div className="flex flex-col gap-3">
-          <Button asChild className="h-12">
-            <Link to={paths.signIn} onClick={close}>Join as a Creator</Link>
+        <div className="mt-2 grid grid-cols-2 gap-2 *:h-10 *:text-sm">
+          <Button asChild>
+            <Link to={paths.signIn} onClick={close}>
+              Join
+            </Link>
           </Button>
-          <Button asChild variant="outline" className="h-12 bg-card">
-            <Link to={paths.signIn} onClick={close}>Sign In</Link>
+          <Button asChild variant="outline" className="bg-card">
+            <Link to={paths.signIn} onClick={close}>
+              Sign In
+            </Link>
           </Button>
         </div>
       </SheetContent>

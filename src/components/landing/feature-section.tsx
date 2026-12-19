@@ -29,22 +29,22 @@ export function FeatureSection({
       id={id}
       aria-labelledby={`${id}-heading`}
       className={cn(
-        'mx-auto grid max-w-[1048px] scroll-mt-12 items-center gap-8 px-4 py-10 sm:px-6 md:gap-10 lg:scroll-mt-6 lg:gap-16 lg:py-16',
+        'mx-auto grid max-w-[1048px] scroll-mt-12 grid-cols-1 items-center gap-6 px-5 py-8 sm:gap-8 sm:px-6 sm:py-10 md:gap-10 lg:scroll-mt-6 lg:gap-16 lg:py-16',
         pictureFirst
           ? 'lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]'
           : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]',
       )}
     >
-      <div className={cn('flex flex-col gap-4', pictureFirst && 'lg:order-last')}>
+      <div className={cn('flex flex-col gap-3 sm:gap-4', pictureFirst && 'lg:order-last')}>
         <SectionLabel>{label}</SectionLabel>
-        <h2 id={`${id}-heading`} className="text-3xl font-semibold text-balance">
+        <h2 id={`${id}-heading`} className="text-2xl font-semibold sm:text-3xl text-balance">
           {title}
         </h2>
-        <p className="text-lg text-muted-foreground">{text}</p>
-        <ul className="mt-2 flex flex-col gap-3">
+        <p className="text-base text-muted-foreground sm:text-lg">{text}</p>
+        <ul className="mt-1 flex flex-col gap-2.5 text-sm/5 sm:mt-2 sm:gap-3 sm:text-base/6">
           {points.map((point) => (
-            <li key={point} className="flex gap-3">
-              <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-500">
+            <li key={point} className="flex gap-2.5 sm:gap-3">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-500 sm:mt-0.5">
                 <Check aria-hidden className="size-3" strokeWidth={3} />
               </span>
               {point}
@@ -59,6 +59,6 @@ export function FeatureSection({
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="text-xs font-semibold tracking-[1.2px] text-violet-500 uppercase">{children}</p>
+    <p className="text-[11px]/4 font-semibold tracking-[1.2px] text-violet-500 uppercase sm:text-xs">{children}</p>
   )
 }
