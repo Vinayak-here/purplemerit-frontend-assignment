@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Trash2, X } from 'lucide-react'
 import { Select } from 'radix-ui'
 import { useState } from 'react'
+import { SelectList, SelectOption } from '@/components/bookings/select-list'
 import {
   blockFrom,
   canStartAt,
@@ -111,34 +112,17 @@ function TimeSelect({ label, autoFocus, value, onChange, options }: TimeSelectPr
         <Select.Value />
         <ChevronDown aria-hidden className="size-[11px] shrink-0" />
       </Select.Trigger>
-      <Select.Portal>
-        <Select.Content
-          position="popper"
-          sideOffset={6}
-          collisionPadding={12}
-          className="z-50 flex max-h-[min(246px,var(--radix-select-content-available-height))] w-[190px] flex-col rounded-[10px] border bg-card p-1.5 shadow-[0_8px_24px_0_#00000029]"
-        >
-          <Select.Viewport>
-            {options.map(({ time, disabled, inUse }) => (
-              <Select.Item
-                key={time}
-                value={String(time)}
-                disabled={disabled}
-                className="flex h-[33px] cursor-pointer items-center justify-between rounded-md px-2.5 text-[13px]/[17px] text-primary outline-none data-disabled:cursor-default data-disabled:text-[#a09fa8] data-highlighted:bg-subtle data-[state=checked]:font-semibold"
-              >
-                <Select.ItemText>{formatTime(time)}</Select.ItemText>
-                {inUse && <span className="text-[11px]/[14px]">In use</span>}
-                <Select.ItemIndicator>
-                  <Check aria-hidden className="size-3" />
-                </Select.ItemIndicator>
-              </Select.Item>
-            ))}
-          </Select.Viewport>
-          <p className="mt-1 border-t pt-1 text-[11px]/[14px] text-tertiary-foreground">
-            Times already in your hours are greyed out.
-          </p>
-        </Select.Content>
-      </Select.Portal>
+      <SelectList className="w-[190px]" note="Times already in your hours are greyed out.">
+        {options.map(({ time, disabled, inUse }) => (
+          <SelectOption
+            key={time}
+            value={String(time)}
+            label={formatTime(time)}
+            disabled={disabled}
+            hint={inUse && 'In use'}
+          />
+        ))}
+      </SelectList>
     </Select.Root>
   )
 }

@@ -1,29 +1,50 @@
 import { ChevronDown } from 'lucide-react'
-import type { ComponentProps } from 'react'
+import { Select } from 'radix-ui'
+import type { ReactNode } from 'react'
+import { SelectList, SelectOption } from '@/components/bookings/select-list'
 import { cn } from '@/lib/utils'
 
-type CompactSelectProps = ComponentProps<'select'> & {
-  options: { value: string | number; label: string }[]
+type CompactSelectProps<Value extends string | number> = {
+  options: { value: Value; label: string }[]
+  value: Value
+  onChange: (value: Value) => void
+  icon?: ReactNode
+  'aria-label'?: string
+  className?: string
 }
 
-/** A small native select that is as wide as its chosen option. */
-export function CompactSelect({ options, className, ...props }: CompactSelectProps) {
+/** A small dropdown that is as wide as its chosen option. */
+export function CompactSelect<Value extends string | number>({
+  options,
+  value,
+  onChange,
+  icon,
+  className,
+  ...props
+}: CompactSelectProps<Value>) {
+  const choose = (chosen: string) => {
+    const option = options.find((option) => String(option.value) === chosen)
+    if (option) onChange(option.value)
+  }
+
   return (
-    <span className="relative inline-flex items-center text-[13px]/[17px] font-medium text-primary">
-      <select
+    <Select.Root value={String(value)} onValueChange={choose}>
+      <Select.Trigger
         {...props}
         className={cn(
-          'field-sizing-content h-[31px] cursor-pointer appearance-none rounded-lg bg-subtle pr-7 pl-2.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+          'flex h-[31px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-transparent bg-subtle px-[9px] text-[13px]/[17px] font-medium whitespace-nowrap text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-open:border-primary',
           className,
         )}
       >
+        {icon}
+        <Select.Value />
+        <ChevronDown aria-hidden className="size-3 shrink-0" />
+      </Select.Trigger>
+      <SelectList align="end" className="min-w-[max(160px,var(--radix-select-trigger-width))]">
         {options.map(({ value, label }) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
+          <SelectOption key={value} value={String(value)} label={label} />
         ))}
-      </select>
-      <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 size-3" />
-    </span>
+      </SelectList>
+    </Select.Root>
   )
 }

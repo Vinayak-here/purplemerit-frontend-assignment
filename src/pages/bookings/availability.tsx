@@ -96,16 +96,14 @@ export function AvailabilityPage() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-3">
-          <span className="relative flex items-center">
-            <Globe aria-hidden className="pointer-events-none absolute left-3.5 z-10 size-3.5" />
-            <CompactSelect
-              aria-label="Time zone"
-              options={timezones}
-              value={draft.timezone}
-              onChange={(event) => update({ timezone: event.target.value })}
-              className="h-10 rounded-[10px] border bg-card pr-8 pl-9"
-            />
-          </span>
+          <CompactSelect
+            aria-label="Time zone"
+            icon={<Globe aria-hidden className="size-3.5 shrink-0" />}
+            options={timezones}
+            value={draft.timezone}
+            onChange={(timezone) => update({ timezone })}
+            className="h-10 gap-2 rounded-[10px] border-border bg-card pr-[11px] pl-[13px]"
+          />
           <Button
             disabled={!changed || saving}
             onClick={save}

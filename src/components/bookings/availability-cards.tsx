@@ -133,9 +133,10 @@ export function BookingRulesCard({ rules, onChange }: BookingRulesCardProps) {
         >
           {label}
           <CompactSelect
+            aria-label={label}
             options={options}
             value={rules[key]}
-            onChange={(event) => onChange({ ...rules, [key]: Number(event.target.value) })}
+            onChange={(value) => onChange({ ...rules, [key]: value })}
           />
         </label>
       ))}
