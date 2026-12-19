@@ -1,7 +1,10 @@
-import { CalendarClock, Globe, Video } from 'lucide-react'
 import { Link, useOutlet } from 'react-router'
 import { BrandMark } from '@/components/brand-mark'
+import { AvailabilityPicture } from '@/components/landing/availability-picture'
 import { CallsPreview } from '@/components/landing/calls-preview'
+import { FeatureSection } from '@/components/landing/feature-section'
+import { PaidCallsPicture } from '@/components/landing/paid-calls-picture'
+import { WebsiteSection } from '@/components/landing/website-section'
 import { Button } from '@/components/ui/button'
 import { paths } from '@/lib/paths'
 
@@ -11,31 +14,12 @@ const steps = [
   { title: 'Take calls', text: 'Accept the requests you like and join each call from the app.' },
 ]
 
-const features = [
-  {
-    id: 'calls',
-    label: 'Paid calls',
-    icon: Video,
-    title: 'One-to-one video calls',
-    text: 'Fans request a call and you decide. If you decline, they get a refund.',
-  },
-  {
-    id: 'availability',
-    label: 'Availability',
-    icon: CalendarClock,
-    title: 'Your hours, your price',
-    text: 'Set the days and times you take calls, and change them whenever you need to.',
-  },
-  {
-    id: 'website',
-    label: 'Your website',
-    icon: Globe,
-    title: 'A website of your own',
-    text: 'Get a personal page where fans can find you and ask for a call.',
-  },
+const navLinks = [
+  { id: 'how-it-works', label: 'How it works' },
+  { id: 'calls', label: 'Paid calls' },
+  { id: 'availability', label: 'Availability' },
+  { id: 'website', label: 'Your website' },
 ]
-
-const navLinks = [{ id: 'how-it-works', label: 'How it works' }, ...features]
 
 /** Public home page. The auth routes are its children and open as a pop-up on top of it. */
 export function LandingPage() {
@@ -112,19 +96,36 @@ export function LandingPage() {
           </ol>
         </section>
 
-        <div className="mx-auto grid max-w-[1000px] gap-6 px-6 pb-24 md:grid-cols-3">
-          {features.map(({ id, icon: Icon, title, text }) => (
-            <section
-              key={id}
-              id={id}
-              className="flex scroll-mt-6 flex-col gap-2 rounded-3xl border bg-card p-6"
-            >
-              <Icon aria-hidden className="mb-2 size-6 text-violet-500" />
-              <h2 className="type-subheading">{title}</h2>
-              <p className="text-muted-foreground">{text}</p>
-            </section>
-          ))}
-        </div>
+        <FeatureSection
+          id="calls"
+          label="Paid calls"
+          title="Get paid for every call"
+          text="Fans pick a time and pay upfront. You see who they are and what they want to talk about before you say yes."
+          points={[
+            'Video or voice, at the price you set',
+            'Nothing is booked until you accept',
+            'Fans get a full refund if you decline',
+          ]}
+        >
+          <PaidCallsPicture />
+        </FeatureSection>
+
+        <FeatureSection
+          id="availability"
+          label="Availability"
+          title="Set your hours once"
+          text="Choose the days and times you take calls, and fans can only book what you open up."
+          points={[
+            'Copy one day’s hours to the rest of the week',
+            'Block days off when you travel',
+            'Set a break between calls and how much notice you need',
+          ]}
+          pictureFirst
+        >
+          <AvailabilityPicture />
+        </FeatureSection>
+
+        <WebsiteSection id="website" label="Your website" />
       </main>
     </>
   )
