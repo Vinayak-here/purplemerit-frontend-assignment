@@ -1,6 +1,3 @@
-import '@fontsource-variable/dm-sans'
-import '@fontsource-variable/figtree'
-import '@fontsource-variable/urbanist'
 import { CreditCard, Image, Link as LinkIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
@@ -8,18 +5,7 @@ import { Button } from '@/components/ui/button'
 import { WebsitePreview } from '@/components/website/website-preview'
 import { useAuthState } from '@/lib/auth'
 import { paths } from '@/lib/paths'
-
-const colors = [
-  { name: 'Purple', value: '#592eff' },
-  { name: 'Charcoal', value: '#000100' },
-  { name: 'Orange', value: '#ff4d00' },
-  { name: 'Red', value: '#e9281f' },
-]
-
-const fonts = ['Geist', 'Figtree', 'DM Sans', 'Urbanist'].map((name) => ({
-  name,
-  family: `"${name} Variable", system-ui, sans-serif`,
-}))
+import { colors, fonts } from '@/lib/website-look'
 
 const perks = [
   { icon: Image, text: 'Post exclusive content for your subscribers' },

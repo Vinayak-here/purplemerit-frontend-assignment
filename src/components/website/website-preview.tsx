@@ -4,7 +4,13 @@ import heroImage from '@/assets/website-hero.jpg'
 import type { Profile } from '@/lib/profile'
 import { cn } from '@/lib/utils'
 
-type WebsitePreviewProps = { profile: Profile; color: string; font: string }
+type WebsitePreviewProps = {
+  profile: Profile
+  color: string
+  font: string
+  /** Shows only the top of the website, without scrolling. */
+  still?: boolean
+}
 
 /** The width the small website is drawn at. On narrower screens all of it shrinks. */
 const siteWidth = 791
@@ -21,8 +27,8 @@ const plans = [
   { name: 'Inner Circle', price: '₹599', perks: 'Everything + 1:1 access' },
 ]
 
-/** Scrollable picture of the creator's website in a browser frame. Its buttons do nothing. */
-export function WebsitePreview({ profile, color, font }: WebsitePreviewProps) {
+/** Picture of the creator's website in a browser frame. Its buttons do nothing. */
+export function WebsitePreview({ profile, color, font, still }: WebsitePreviewProps) {
   const viewport = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
 
@@ -48,10 +54,15 @@ export function WebsitePreview({ profile, color, font }: WebsitePreviewProps) {
       </div>
       <div
         ref={viewport}
-        tabIndex={0}
+        tabIndex={still ? undefined : 0}
         role="group"
         aria-label="Website preview"
-        className="aspect-[800/719] overflow-x-hidden overflow-y-scroll outline-none [scrollbar-color:#8a8a94_#d9d9d9] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className={cn(
+          'outline-none [scrollbar-color:#8a8a94_#d9d9d9] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
+          still
+            ? 'aspect-[800/560] overflow-hidden'
+            : 'aspect-[800/719] overflow-x-hidden overflow-y-scroll',
+        )}
       >
         <div
           aria-hidden
