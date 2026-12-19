@@ -1,12 +1,13 @@
 import { ArrowUpRight, Globe } from 'lucide-react'
 import { toast } from 'sonner'
 import { CardButton } from '@/components/bookings/call-parts'
-import { getAccount } from '@/lib/account'
+import { useAuthStore } from '@/lib/account'
 import { showNotBuilt } from '@/lib/not-built'
 
 /** The creator's public booking link. It floats in the corner on desktop. */
 export function BookingLink() {
-  const link = `creators.app/${getAccount().username}`
+  const username = useAuthStore((state) => state.account.username)
+  const link = `creators.app/${username}`
 
   const copyLink = async () => {
     try {

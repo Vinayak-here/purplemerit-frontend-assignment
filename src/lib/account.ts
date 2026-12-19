@@ -1,8 +1,8 @@
+import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
 import type { AuthState } from '@/lib/auth'
 
 type Account = { name: string; contact: string; username: string; websiteName: string; photo?: string }
-
-const storageKey = 'account'
 
 // Sample names from the design, shown until someone signs up.
 const sampleAccount: Account = {
@@ -12,21 +12,35 @@ const sampleAccount: Account = {
   websiteName: 'Aanya Kapoor',
 }
 
-/** Remembers who signed up until the tab closes. There is no backend. */
-export function saveAccount({ email, phone, profile }: AuthState) {
-  if (!profile) return
-  const name = `${profile.firstName} ${profile.lastName}`
-  const account: Account = {
-    name,
-    contact: email ?? phone ?? `@${profile.username}`,
-    username: profile.username,
-    websiteName: name,
-    photo: profile.photo,
-  }
-  sessionStorage.setItem(storageKey, JSON.stringify(account))
+type AuthStore = {
+  account: Account
+  saveAccount: (state: AuthState) => void
 }
 
-export function getAccount(): Account {
-  const saved = sessionStorage.getItem(storageKey)
-  return saved ? (JSON.parse(saved) as Account) : sampleAccount
-}
+/** Remembers who signed up, also after a refresh, until the tab closes. There is no backend. */
+export const useAuthStore = create<AuthStore>()(
+  persist(
+    (set) => ({
+      account: sampleAccount,
+
+      saveAccount: ({ email, phone, profile }) => {
+        if (!profile) return
+        const name = `${profile.firstName} ${profile.lastName}`
+        set({
+          account: {
+            name,
+            contact: email ?? phone ?? `@${profile.username}`,
+            username: profile.username,
+            websiteName: name,
+            photo: profile.photo,
+          },
+        })
+      },
+    }),
+    {
+      name: 'account',
+      storage: createJSONStorage(() => sessionStorage),
+      partialize: ({ account }) => ({ account }),
+    },
+  ),
+)

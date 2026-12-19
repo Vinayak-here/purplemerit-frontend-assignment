@@ -5,7 +5,7 @@ import { PhotoPicker } from '@/components/auth/photo-picker'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AuthSection } from '@/layouts/auth-layout'
-import { saveAccount } from '@/lib/account'
+import { useAuthStore } from '@/lib/account'
 import { useAuthState } from '@/lib/auth'
 import { paths } from '@/lib/paths'
 import { cleanUsername, isUsernameTaken, suggestUsernames } from '@/lib/profile'
@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 export function ProfilePage() {
   const navigate = useNavigate()
   const authState = useAuthState()
+  const saveAccount = useAuthStore((state) => state.saveAccount)
   const [firstName, setFirstName] = useState(authState.profile?.firstName ?? '')
   const [lastName, setLastName] = useState(authState.profile?.lastName ?? '')
   const [username, setUsername] = useState(authState.profile?.username ?? '')

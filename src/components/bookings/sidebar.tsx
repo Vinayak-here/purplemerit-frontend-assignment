@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 import { BrandMark } from '@/components/brand-mark'
-import { getAccount } from '@/lib/account'
+import { useAuthStore } from '@/lib/account'
 import { showNotBuilt } from '@/lib/not-built'
 import { paths } from '@/lib/paths'
 import { cn } from '@/lib/utils'
@@ -53,7 +53,7 @@ const itemStyle =
 
 /** Dashboard menu. `onNavigate` lets the phone version close itself. */
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const account = getAccount()
+  const account = useAuthStore((state) => state.account)
 
   return (
     <div className="flex h-full flex-col gap-5 overflow-y-auto bg-subtle px-5 py-6 text-foreground">
